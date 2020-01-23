@@ -27,76 +27,6 @@ import configparser
 import ast
 import os
 
-
-# =============================================================================
-def gen_default_config_model(configfile):
-    ''' 
-    Generates default settings of parameters and saves them into the file
-    called "configfile".
-
-    Parameters:
-        configfile - name of the generated file with default settings
-
-    '''
-
-    config = configparser.ConfigParser()
-    config.optionxform = str
-    config['potentials'] = {}
-    config['potentials']['omega_g'] = '1.0, eV'
-    config['potentials']['omega_u'] = '1.0, eV'
-    config['potentials']['E1'] = '1.0, eV'
-    config['potentials']['kappa1'] = '1.0, eV'
-    config['potentials']['E2'] = '1.0, eV'
-    config['potentials']['kappa2'] = '1.0, eV'
-    config['gamma'] = {}
-    config['gamma']['a1'] = '1.0, eV'
-    config['gamma']['L1'] = '-0.5'
-    config['gamma']['b1'] = '1.0, eV'
-    config['gamma']['a2'] = '1.0, eV'
-    config['gamma']['L2'] = '-0.5'
-    config['gamma']['b2'] = '1.0, eV'
-    config['coupling'] = {}
-    config['coupling']['lambda'] = '1.0, eV'
-
-    
-    with open(configfile, 'w') as filename:
-        config.write(filename)
-
-    print('gen_default_config_model: Default config file "{}" was created.'.format(configfile))
-
-# *****************************************************************************
-
-# =============================================================================
-def gen_default_config_calc(configfile):
-    ''' 
-    Generates default settings of parameters and saves them into the file
-    called "configfile".
-
-    Parameters:
-        configfile - name of the generated file with default settings
-
-    '''
-
-    config = configparser.ConfigParser()
-    config.optionxform = str
-    
-    config['bases'] = {}
-    config['bases']['n_g_max'] = str(10)
-    config['bases']['n_u_max'] = str(10)
-    config['vibrational_states'] = {}
-    config['vibrational_states']['n_g_in'] = str(0)
-    config['vibrational_states']['n_u_in'] = str(0)
-    config['vibrational_states']['n_g_fi'] = str(0)
-    config['vibrational_states']['n_u_fi'] = str(1)
-    
-    with open(configfile, 'w') as filename:
-        config.write(filename)
-
-    print('gen_default_config: Default config file "{}" was created.'.format(configfile))
-
-# *****************************************************************************
-
-
 # =============================================================================
 def gen_constants(constantfile):
     '''
@@ -113,8 +43,6 @@ def gen_constants(constantfile):
     config['phys_constants'] = {}
     config['phys_constants']['phys_h0'] = str(27.21138602)
     config['phys_constants']['phys_a0'] = str(0.52917721067)
-    config['math_constants'] = {}
-    config['math_constants']['pi'] = str(3.141592653589732)
     
     with open(constantfile, 'w') as filename:
         config.write(filename)
