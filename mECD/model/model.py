@@ -20,22 +20,22 @@ class Model():
 
         self.configname = parameters.configname
         self.phys_h0 = parameters.phys_h0
-        self.nd = parameters.nd
-        self.nQ = parameters.nQ
-        nd = self.nd
-        nQ = self.nQ
+        self.Nd = parameters.Nd
+        self.NQ = parameters.NQ
+        Nd = self.Nd
+        NQ = self.NQ
 
         self.omega0 = np.array(parameters.omega0)
         self.ed = np.array(parameters.ed)
-        self.omegad = np.zeros((nd, nQ))
+        self.omegad = np.zeros((Nd, NQ))
         self.cd = np.zeros_like(self.omegad)
-        for jd in range(nd):
+        for jd in range(Nd):
             self.omegad[jd] = np.array(getattr(parameters, 'omegad' + str(jd+1)))
             self.cd[jd] = np.array(getattr(parameters, 'cd' + str(jd+1)))
 
-        self.lambdad = np.zeros((nd,nd,nQ))
-        for jd in range(nd-1):
-            for kd in range(jd+1,nd):
+        self.lambdad = np.zeros((Nd,Nd,NQ))
+        for jd in range(Nd-1):
+            for kd in range(jd+1,Nd):
                 self.lambdad[jd,kd] = np.array(getattr(parameters, 'lambdad' + str(jd+1) + str(kd+1)))
 
         self.gam_a = np.array(parameters.gam_a)
@@ -63,24 +63,24 @@ class Model():
         print('Model: Nonlocal model based on parameters in "{}".'.format(self.configname))
         print('-' * 80)
 
-        print('nd = ', self.nd)
-        print('nQ = ', self.nQ)
-        print('omega0[1:nQ] = ', self.omega0)
-        print('omegad[1:nd,1:nQ] = ')
+        print('Nd = ', self.Nd)
+        print('NQ = ', self.NQ)
+        print('omega0[1:NQ] = ', self.omega0)
+        print('omegad[1:Nd,1:NQ] = ')
         print(self.omegad)
         print()
-        print('ed[1:nd] = ', self.ed)
-        print('cd[1:nd,1:nQ] = ')
+        print('ed[1:Nd] = ', self.ed)
+        print('cd[1:Nd,1:NQ] = ')
         print(self.cd)
         print()
-        for iq in range(self.nQ):
-            print('lambdad[1:nd,1:nd,Q=' + str(iq+1) + '] = ')
+        for iq in range(self.NQ):
+            print('lambdad[1:Nd,1:Nd,Q=' + str(iq+1) + '] = ')
             print(self.lambdad[:,:,iq])
             print()
 
-        print('gam_a[1:nd] = ', self.gam_a)
-        print('gam_l[1:nd] = ', self.gam_l)
-        print('gam_b[1:nd] = ', self.gam_b)
+        print('gam_a[1:Nd] = ', self.gam_a)
+        print('gam_l[1:Nd] = ', self.gam_l)
+        print('gam_b[1:Nd] = ', self.gam_b)
 
         print('*' * 80)
 
@@ -91,7 +91,7 @@ class Model():
         '''
 
         v = 0.0
-        for iq in range(self.nQ):
+        for iq in range(self.NQ):
             v += 0.5 * self.omega0[iq] * Qs[iq]**2
 
         return v
@@ -103,7 +103,7 @@ class Model():
         '''
 
         e = 0.0
-        for iq in range(self.nQ):
+        for iq in range(self.NQ):
             e += self.omega0[iq] * (ns[iq] + 0.5)
 
         return e
@@ -115,7 +115,7 @@ class Model():
         '''
        
         v = self.ed[d]
-        for iq in range(self.nQ):
+        for iq in range(self.NQ):
             v += self.cd[d,iq] * Qs[iq] + 0.5 * self.omegad[d,iq] * Qs[iq]**2
 
         return v
@@ -166,7 +166,7 @@ class Model():
         F(E) = Delta(E) - i/2 Gamma(E)
         '''
        
-        # if gamma is energy independent than assume delta = 0
+        # if gamma is energy iNdepeNdent than assume delta = 0
         if self.is_gamma_const:
             return complex(0.0, - 0.5 * self.gamma(d, e)) 
         else:
@@ -176,7 +176,7 @@ class Model():
     def pydelta_int(e, alpha, beta):
         '''
         Calculates the integral p.v. int_0^{infty} x^alpha e^{-beta*e} / (E-x) dx.
-        See Domcke and Mundel, J Phys B 18(22), 4491 (1985).
+        See Domcke aNd MuNdel, J Phys B 18(22), 4491 (1985).
 
         '''
 
