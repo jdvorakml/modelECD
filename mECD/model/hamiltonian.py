@@ -13,27 +13,39 @@ class Hamiltonian:
         
         self.Nd = self.model.Nd
         self.NQ = self.model.NQ
-
         self.Nb = np.array(parameters.Nb)
         self.N = np.prod(self.Nb)
 
-        self.get_no_e_diagonal()
-        self.get_main_offdiags()
-        self.get_e_diagonal(0.1)
-        self.get_offdiags()
+        self.get_H()
 
 
-    def basis_iNdex(self, ns):
+    def basis_index(self, ns):
 
-        iNd = 0
+        ind = 0
         for i in reversed(range(self.NQ)):
             size = 1
             for j in range(i+1, self.NQ):
                 size *= self.Nb[j]
 
-            iNd += ns[i] * size
+            ind += ns[i] * size
 
-        return iNd
+        return ind
+
+
+    def get_H(self):
+
+
+        diag = self.get_no_e_diagonal()
+        
+        offset1, offdiags1, offset2, offdiags2 = self.get_main_offdiags()
+        offset3, offdiags3 = self.get_offdiags()
+
+        offsets = offset1 + offset2 + offset3
+        offdiags = offdiags1 + offdiags2 + offdiags3
+
+        print(offsets)
+
+        
 
     
     def get_no_e_diagonal(self):
@@ -191,7 +203,6 @@ class Hamiltonian:
                 dstart = 0
                 dend = N
                 for i in range(Nd - dcol):
-                    print(ni, i, dcol+i)
                     coef = self.model.lambdad[i,dcol+i,ni] / np.sqrt(2.0)
 
                     if coef != 0.0:

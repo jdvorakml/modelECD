@@ -1,0 +1,163 @@
+\documentclass[10pt, a4paper]{article}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage{geometry}
+
+\geometry{a4paper,
+          total={170mm,257mm},
+          left=20mm,
+          top=20mm,
+          }
+
+\begin{document}
+
+\section*{Model ECD}
+
+\subsection*{Hamiltonian}
+
+This document describes the model of nuclear dynamics of vibrational excitations of molecules
+proposed by H. Estrada, L. S. Cederbaum and W. Domcke (see J. Chem. Phys. 84, 152 (1986)) and its 
+generalization for $N_{\mathrm{d}}$ discrete states and $N_{\mathrm{Q}}$ vibrational modes 
+$Q = (Q_1,\ldots,Q_{N_{\mathrm{Q}}})$. The effective Hamiltonian is given as follows
+\begin{equation}
+    H_{\mathrm{eff}} = H_0 + U + V + F.
+\end{equation}
+\\
+$H_0$ is the Hamiltonian of the neutral molecule. \\
+$V$ describes the potential energy surfaces of discrete states. \\
+$U$ contains vibronic coupling of the discrete states.\\
+$F$ contains coupling of the discrete states to electronic continuum.\\
+
+\begin{equation}
+    H_0 = \left( T_{\mathrm{N}} + V_0\right) I_{N_{\mathrm{d}}\times N_{\mathrm{d}}}
+\end{equation}
+\begin{equation}
+    T_{\mathrm{N}} = -\frac{1}{2}\sum_{i=1}^{N_{\mathrm{Q}}} \omega_{0i}\frac{d^2}{dQ_i^2}
+\end{equation}
+\begin{equation}
+    V_0 = -\frac{1}{2}\sum_{i=1}^{N_{\mathrm{Q}}} \omega_{0i}Q_i^2
+\end{equation}
+
+Matrix $V$ is diagonal with matrix elements:
+\begin{equation}
+    V_{ii} = V_{\mathrm{d}i} - V_0,~~\mathrm{for}~i=1,\ldots,N_{\mathrm{d}}
+\end{equation}
+\begin{equation}
+    V_{\mathrm{d}i} = \epsilon_{\mathrm{d}i} + \sum_{j=1}^{N_{\mathrm{Q}}} c_{\mathrm{d}ij} Q_j
+    +\frac{1}{2}\sum_{j=1}^{N_{\mathrm{Q}}} \omega_{\mathrm{d}ij}Q_j^2
+\end{equation}
+
+Matrix $U$ is symmetric and contains only non-diagonal elements.
+\begin{equation}
+    U_{ij} = \sum_{k=1}^{N_{\mathrm{Q}}} \lambda_{\mathrm{d}ijk}Q_k,~~\mathrm{for}~
+    i\neq j=1,\ldots,N_{\mathrm{d}}
+\end{equation}
+
+Matrix $F$ is diagonal (in this version we assume the discrete states have different symmetry).
+\begin{equation}
+    F_{ii} = \Delta_i(E-H_0) -\frac{\mathrm{i}}{2}\Gamma_i(E-H_0),~~\mathrm{for}~i=1,\ldots,N_{\mathrm{d}},
+\end{equation}
+where $E$ is total energy conserved in scattering processes and
+\begin{equation}
+    \Gamma_i(E) = a_i E^{l_i + \frac{1}{2}}\exp(-b_iE),~~
+    \Delta_i(E) = \frac{\mathrm{p.v.}}{2\pi}\int_0^{\infty}\frac{\Gamma_i(e)}{E-e}\mathrm{d}e,
+    ~~\mathrm{for}~i=1,\ldots,N_{\mathrm{d}}.
+\end{equation}
+
+\subsection*{Model parameters}
+Here, we sum up all model parameters and their formats in the configuration file (config) of the programm, 
+see Table~\ref{tab:parameters}.
+
+\begin{table}[h]
+\begin{center}
+    \caption{Model parameters and their formats}
+    \label{tab:parameters}
+    \begin{tabular}{lll}
+        \hline
+        \hline
+        parameter & format & format in config \\
+        \hline
+        \hline
+        $\omega_0$ & vector of size $N_{\mathrm{Q}}$ & omega0 = value1, value2,\ldots,valueNQ \\
+        $\epsilon_{\mathrm{d}}$ & vector of size $N_{\mathrm{d}}$ & ed = value1, value2,\ldots,valueNd\\
+        $c_{\mathrm{d}}$ & matrix with $N_{\mathrm{d}}$ rows and $N_{\mathrm{Q}}$ columns & 
+        rows are given separately \\
+        & &  cd1 = value11, value12,\ldots,value1NQ\\
+        & &  cd2 = value21, value22,\ldots,value2NQ\\
+        & &  \ldots\\
+        & &  cdNd = valueNd1, valueNd2,\ldots,valueNdNQ\\
+        $\omega_{\mathrm{d}}$ & matrix with $N_{\mathrm{d}}$ rows and $N_{\mathrm{Q}}$ columns & 
+        rows are given separately \\
+        & &  omegad1 = value11, value12,\ldots,value1NQ\\
+        & &  omegad2 = value21, value22,\ldots,value2NQ\\
+        & &  \ldots\\
+        & &  omegadNd = valueNd1, valueNd2,\ldots,valueNdNQ\\
+        $\lambda_{\mathrm{d}}$ & $N_{\mathrm{d}}\times N_{\mathrm{d}}$ matrix of vectors
+        of size $N_{\mathrm{Q}}$ & off-diagonal elements are given individually, \\
+        & & e.g. for $N_{\mathrm{d}}=2$ and $N_{\mathrm{Q}}=3$\\
+        & & lambdad12 = value1, value2, value3 \\
+
+        $a$ & vector of size $N_{\mathrm{d}}$ & gam\_a = value1, value2,\ldots,valueNd\\
+        $l$ & vector of size $N_{\mathrm{d}}$ & gam\_l = value1, value2,\ldots,valueNd\\
+        $b$ & vector of size $N_{\mathrm{d}}$ & gam\_b = value1, value2,\ldots,valueNd\\
+        \hline
+        \hline
+    \end{tabular}
+\end{center}
+\end{table}
+
+\subsection*{VE cross sections}
+Cross section of vibrational excitation for electron energy $\epsilon$
+\begin{equation}
+    \sigma_{\mathrm{in}\rightarrow\mathrm{fi}}(\epsilon) = \sum_{p,q=1}^{N_{\mathrm{d}}}
+    \sigma_{pq}(\epsilon),
+\end{equation}
+where
+\begin{equation}
+    \sigma_{pq}(\epsilon) = \frac{\pi}{2\epsilon_{\mathrm{in}}}
+    \Gamma_p(\epsilon_{\mathrm{fi}})\Gamma_q(\epsilon_{\mathrm{in}})
+    \vert \langle \mathrm{fi} \vert R_{pq} \vert \mathrm{in}\rangle \vert^2,
+\end{equation}
+\begin{equation}
+    R_{pq} = \left( E - H_{\mathrm{eff}} \right)_{pq}^{-1}.
+\end{equation}
+
+\subsection*{Hamiltonian in oscillator basis}
+The Hamiltonian can be expressed in the basis of multidimensional harmonic oscillator
+\begin{equation}
+    H_0 \vert n\rangle = E_0(n) \vert n \rangle,
+\end{equation}
+\begin{equation}
+    \vert n\rangle = \vert n_1 n_2 \ldots n_{N_{\mathrm{d}}}\rangle,
+\end{equation}
+\begin{equation}
+    E_0(n) = \sum_{i=1}^{N_{\mathrm{d}}} \omega_{0i} \left(n_i + \frac{1}{2}\right),
+\end{equation}
+\begin{equation}
+    \epsilon = E -E_0(n).
+\end{equation}
+
+$T$-matrix element can be calculated in LHO basis:
+\begin{equation}
+    \vert n \rangle = \vert n_{\mathrm{g}} n_{\mathrm{u}} \rangle
+\end{equation}
+
+$T$-matrix elements:
+\begin{equation}
+    \langle m_{\mathrm{g}} m_{\mathrm{u}} \vert \left(E-H_{\mathrm{eff}}\right)_{pp} \vert n_{\mathrm{g}} n_{\mathrm{u}} \rangle
+        = \epsilon_p(n_{\mathrm{g}}, n_{\mathrm{u}}) \delta_{m_{\mathrm{g}} n_{\mathrm{g}}}\delta_{m_{\mathrm{n}} m_{\mathrm{u}}}
+        - \frac{\kappa_p}{\sqrt{2}} \left(\sqrt{n_{\mathrm{g}}}\delta_{m_{\mathrm{g}} n_{\mathrm{g}}-1}
+        +  \sqrt{n_{\mathrm{g}}+1}\delta_{m_{\mathrm{g}} n_{\mathrm{g}+1}}\right)\delta_{m_{\mathrm{n}} m_{\mathrm{u}}},
+\end{equation}
+with
+\begin{equation}
+    \epsilon_p(n_{\mathrm{g}}, n_{\mathrm{u}}) = E - E_p - E_0(n_{\mathrm{g}}, n_{\mathrm{u}}) 
+                                               - F_{pp}(E-E_0(n_{\mathrm{g}}, n_{\mathrm{u}})),
+\end{equation}
+\begin{equation}
+    \langle m_{\mathrm{g}} m_{\mathrm{u}} \vert \left(E-H_{\mathrm{eff}}\right)_{pq} \vert n_{\mathrm{g}} n_{\mathrm{u}} \rangle
+        = - \frac{\lambda}{\sqrt{2}} \left(\sqrt{n_{\mathrm{u}}}\delta_{m_{\mathrm{u}} n_{\mathrm{u}}-1}
+        +  \sqrt{n_{\mathrm{u}}+1}\delta_{m_{\mathrm{u}} n_{\mathrm{u}+1}}\right)\delta_{m_{\mathrm{g}} m_{\mathrm{g}}}
+\end{equation}
+
+\end{document}
+
