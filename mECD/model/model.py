@@ -17,7 +17,8 @@ class Model():
     '''
 
     def __init__(self, parameters):
-
+        
+        # store relevant parameters
         self.configname = parameters.configname
         self.phys_h0 = parameters.phys_h0
         self.Nd = parameters.Nd
@@ -26,7 +27,10 @@ class Model():
         NQ = self.NQ
 
         self.omega0 = np.array(parameters.omega0)
-        self.ed = np.array(parameters.ed)
+        self.ed = np.zeros(Nd)
+        for jd in range(Nd):
+            self.ed[jd] = getattr(parameters, 'ed' + str(jd+1))
+
         self.omegad = np.zeros((Nd, NQ))
         self.cd = np.zeros_like(self.omegad)
         for jd in range(Nd):
@@ -123,20 +127,19 @@ class Model():
     
     def gamma(self, d, e):
         '''
-        Gamma(E)
+        Gamma_d(E) = ad * e^(ld+0.5) exp(-bd*e), d = 1,..., Nd, e = energy
         '''
 
         if e < 0.0:
             return 0.0
         else:
-
             alpha = self.gam_l[d] + 0.5
             return self.gam_a[d] * e**alpha * np.exp(-self.gam_b[d] * e)
 
 
     def delta(self, d, e):
         '''
-        Delta(E) = p.v./2pi int Gamma(e) /(E-e) de
+        Delta_d(E) = p.v./2pi int Gamma_d(e) /(E-e) de, d = 1,..., Nd
         '''
 
         alpha = self.gam_l[d] + 0.5
@@ -163,10 +166,10 @@ class Model():
 
     def F(self, d, e):
         '''
-        F(E) = Delta(E) - i/2 Gamma(E)
+        F_d(E) = Delta_d(E) - i/2 Gamma_d(E), d = 1,..., Nd
         '''
        
-        # if gamma is energy iNdepeNdent than assume delta = 0
+        # if gamma is energy independent than assume delta = 0
         if self.is_gamma_const:
             return complex(0.0, - 0.5 * self.gamma(d, e)) 
         else:
