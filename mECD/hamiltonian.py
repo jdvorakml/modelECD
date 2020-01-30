@@ -13,7 +13,9 @@ class Hamiltonian:
         
         self.Nd = self.modelfns.Nd
         self.NQ = self.modelfns.NQ
-        self.Nb = np.array(parameters.Nb)
+        self.Nb = parameters.Nb
+        if isinstance(self.Nb, int):
+            self.Nb = np.array([self.Nb])
         self.N = np.prod(self.Nb)
 
         self.H = self._get_no_e_H()
@@ -334,11 +336,11 @@ class Hamiltonian:
         nrep = self.N
         ntile = 1
         for ni in range(self.NQ):
-
             nimax = self.Nb[ni]
+
             nrep /= nimax
             ns[ni] = np.tile(np.repeat(np.arange(nimax), nrep), ntile) + 0.5
             ntile *= nimax
-
+        
         return ns
 # *****************************************************************************

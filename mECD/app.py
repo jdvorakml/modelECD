@@ -86,6 +86,8 @@ class App:
         el_energies = self.gen_energy_grid()
         Ne = len(el_energies)
         Nins = self.parameters.Nin
+        if isinstance(Nins, int):
+            Nins = np.array([Nins])
         in_states = model.gen_all_vib_states(Nins)
         Ni = len(in_states)
         nin_i = 1
@@ -125,7 +127,7 @@ class App:
            
                 fis, cs = mECD.VEcs(ele, nin)
                 cs *= self.parameters.phys_a0**2
-                data = np.column_stack([ele, *cs])
+                data = np.column_stack([ele*self.parameters.phys_h0, *cs])
                 print('[I{0:}/{1:} E{2:}/{3:}] e, cs =  {4:.4f} eV {5:.6f} ang^2'.format(nin_i, Ni, en, Ne,
                     ele * self.parameters.phys_h0, cs[0]))
                 np.savetxt(f, data, fmt=fmt)

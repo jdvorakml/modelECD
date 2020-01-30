@@ -8,12 +8,16 @@ class ModelFns:
         # store relevant parameters
         self.configname = parameters.configname
         self.phys_h0 = parameters.phys_h0
+
         self.Nd = parameters.Nd
         self.NQ = parameters.NQ
+
         Nd = self.Nd
         NQ = self.NQ
 
-        self.omega0 = np.array(parameters.omega0)
+        self.omega0 = parameters.omega0
+        if isinstance(self.omega0, float) or isinstance(self.omega, int):
+            self.omega0 = np.array([self.omega0])
         self.ed = np.zeros(Nd)
         for jd in range(Nd):
             self.ed[jd] = getattr(parameters, 'ed' + str(jd+1))

@@ -12,12 +12,15 @@ class Model():
 
         self.modelfns = modelfns.ModelFns(parameters)
         print(self.modelfns)
+
         self.Nd = self.modelfns.Nd
         self.NQ = self.modelfns.NQ
         self.Nb = np.array(parameters.Nb)
         self.N = np.prod(self.Nb)
         
         self.Nfi = parameters.Nfi
+        if isinstance(self.Nfi, int):
+            self.Nfi = np.array([self.Nfi])
 
         self.ham = hamiltonian.Hamiltonian(self.modelfns, parameters)
         print(self.ham)
