@@ -39,11 +39,10 @@ class ModelFns:
         self.use_cdelta = parameters.use_cdelta
 
         # use implementation of delta integral in python or C
-        #if self.use_cdelta:
-        #    cdelta_init()
-        #else:
-        #    delta_int = pydelta_int
-        self.delta_int = pydelta_int
+        if self.use_cdelta:
+            self.delta_int = cdelta_init()
+        else:
+            self.delta_int = pydelta_int
 
 
     def __str__(self):
@@ -147,19 +146,19 @@ class ModelFns:
             return complex(self.delta(d, e), - 0.5 * self.gamma(d, e)) 
 # *****************************************************************************
 
-#def cdelta_init():
-#
-#    import ctypes
-#    import os
-#    import glob
-#
-#    filepath = os.path.realpath(__file__)
-#    libdir = os.path.abspath(os.path.join(filepath, '../../cfsrc'))
-#    libfile = glob.glob(os.path.join(libdir, 'libdelta*.so'))[0]
-#    lib = ctypes.CDLL(libfile)
-#    delta_int = lib.delta_int
-#    delta_int.argtypes = [ctypes.c_double, ctypes.c_double, ctypes.c_double]
-#    delta_int.restype = ctypes.c_double
+def cdelta_init():
+
+    import ctypes
+    import ctypes.util
+    import os
+    import glob
+
+    lib = ctypes.CDLL('libdelta.so')
+    delta_int = lib.delta_int
+    delta_int.argtypes = [ctypes.c_double, ctypes.c_double, ctypes.c_double]
+    delta_int.restype = ctypes.c_double
+
+    return delta_int
 
 
 def pydelta_int(e, alpha, beta):

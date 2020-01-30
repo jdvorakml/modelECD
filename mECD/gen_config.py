@@ -74,8 +74,8 @@ class Config():
         if os.path.exists(configfile):
             self.config.read(configfile)
         else:
-            print('Config: Configfile {} does not exist!'.format(configfile))
-            raise SystemExit('=> Calculation is aborted !!!')
+            print('Config: Configfile "{}" does not exist!'.format(configfile))
+            raise SystemExit('=> Calculation is aborted!')
             
 
         self.configname = configfile

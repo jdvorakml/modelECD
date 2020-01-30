@@ -1,12 +1,13 @@
+#!/usr/bin/env python3
 import os
 import argparse
 import shutil
 import timeit
 import numpy as np
-import gen_config as cf
-import model
-import files_and_dirs as fdtools
-import grids
+from . import gen_config as cf
+from . import model
+from . import files_and_dirs as fdtools
+from . import grids
 
 class App:
 
@@ -166,19 +167,5 @@ def vib_state_str(ns):
     return s[0:-1] + ')'
     
 
-def main():
-
-    params = cf.Config('config/config.ini', 'constants.ini')
-    calc = model.Model(params)
-
-    Nin = params.Nin
-    fi_states, cs = calc.VEcs(0.1, Nin)
-
-    print(fi_states)
-    print(cs)
-
-
-
 if __name__ == '__main__':
-    #main()
     App().run()

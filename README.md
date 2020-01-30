@@ -3,3 +3,14 @@ Model of nuclear dynamics of vibrational excitations proposed by
  short-lived resonances, J. Chem. Phys. 84, 152 (1986)
 
 - general number of discrete states (nd) and vibrational modes (nQ)
+
+build & install:
+
+python setup.py build
+python setup.py install --user
+python -m pip uninstall mECD
+
+create tar.gz
+python setup.py sdist
+
+libdelta.so has to be located in search paths

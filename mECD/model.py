@@ -2,15 +2,15 @@ import numpy as np
 import scipy.sparse.linalg
 import itertools
 
-from modelfns import ModelFns
-from hamiltonian import Hamiltonian
+from . import modelfns
+from . import hamiltonian
 
 # =============================================================================
 class Model():
 
     def __init__(self, parameters):
 
-        self.modelfns = ModelFns(parameters)
+        self.modelfns = modelfns.ModelFns(parameters)
         print(self.modelfns)
         self.Nd = self.modelfns.Nd
         self.NQ = self.modelfns.NQ
@@ -19,7 +19,7 @@ class Model():
         
         self.Nfi = parameters.Nfi
 
-        self.ham = Hamiltonian(self.modelfns, parameters)
+        self.ham = hamiltonian.Hamiltonian(self.modelfns, parameters)
         print(self.ham)
 
         #self.ham.plot_matrix(self.ham.H.real)
