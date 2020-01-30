@@ -1,0 +1,184 @@
+import os
+import argparse
+import shutil
+import timeit
+import numpy as np
+import gen_config as cf
+import model
+import files_and_dirs as fdtools
+import grids
+
+class App:
+
+    def __init__(self):
+        
+        # parse command line arguments
+        parser = argparse.ArgumentParser(description='Calculate VE cross sections in ECD model')
+        default_config = 'config.ini'
+        parser.add_argument('-f', '--fconfig', type=str,
+                default=default_config, 
+                help='configuration file (default: ' + default_config + ')')
+
+        parser.add_argument('-s', '--simple', action='store_true',
+                help='simple run - directory dirname is created in runtime dir')
+
+        args = parser.parse_args()
+        self.configfile = args.fconfig
+        self.simple_run = args.simple
+
+        self.parameters = cf.Config(self.configfile)
+
+
+    def _dir_init(self):
+       
+        if self.simple_run:
+            # simple run - only cross_sections dir is created in runtime dir
+            self.dirname = ''
+        else:
+            # create output dir if it does not exist
+            output = self.parameters.output_dir
+            fdtools.create_dir_if_not_exist(output)
+
+            # create dirname dir in output dir
+            # override = True - no new dirname is created
+            # override = False - nwe dir is created with name dirname_1, if this dir
+            # also exists then dirname_2 etc.
+            dirname = os.path.join(output, self.parameters.dirname)
+            if self.parameters.override:
+                self.dirname = fdtools.create_dir_if_not_exist(dirname)
+            else:
+                self.dirname = fdtools.create_new_dir(dirname)
+        
+        # create dirs in self.dirname
+        #configdir = os.path.join(dirname, 'config')
+        #fdtools.create_dir_if_not_exist(configdir)
+        configdir = self.dirname
+        cs_dir = os.path.join(self.dirname, 'cross_sections')
+        self.cs_dir = fdtools.create_dir_if_not_exist(cs_dir)
+        
+        if not self.simple_run:
+            # copy config file to configdir
+            print('Copying configfile "{}" to "{}"...'.format(self.configfile, configdir))
+            shutil.copy2(self.configfile, configdir)
+
+    def run(self):
+
+        start = timeit.default_timer()
+        print('=' * 80)
+        print('Calculating VE cross sections in ECD model')
+        print('=' * 80)
+
+        self._dir_init()
+        self.calc()
+        
+        time = timeit.default_timer() - start
+        print('*' * 80)
+        print('Calculation done in {:.4f} seconds.'.format(time))
+        print('*' * 80)
+
+
+    def calc(self):
+
+        mECD = model.Model(self.parameters)
+        NQ = mECD.NQ 
+
+        el_energies = self.gen_energy_grid()
+        Ne = len(el_energies)
+        Nins = self.parameters.Nin
+        in_states = model.gen_all_vib_states(Nins)
+        Ni = len(in_states)
+        nin_i = 1
+        for nin in in_states:
+            
+            print('Calculating VE ' + vib_state_str(nin) + '-> all final states...')
+            fi_states = mECD.fi_states
+            
+            # create files for cross sections
+            filename = 'VEin'
+            for ni in nin:
+                filename += str(ni) + '_'
+            filename = filename[0:-1]
+            filename += '.dt'
+
+            filename = os.path.join(self.cs_dir, filename)
+            f = open(filename, 'wb')
+
+            header = 'cross section of vibrational excitation in ECD model\n'
+            header += 'initial vibrational state of molecule in = ' + vib_state_str(nin)
+            header += ' (excitations in Q vib modes)\n'
+            header += 'columns:\n'
+            header += 'col1 = electron energy (eV)'
+            i = 1
+            for nfi in fi_states:
+                i += 1
+                header += '\ncol' + str(i) + ' = VEcs in -> fi ' + vib_state_str(nfi) + ' (ang^2)'
+            np.savetxt(f, [], header=header)
+            
+            # format for printing
+            fmt = '%.6e'
+            for i in range(len(fi_states)):
+                fmt += '  %.8e'
+
+            en = 1
+            for ele in el_energies:
+           
+                fis, cs = mECD.VEcs(ele, nin)
+                cs *= self.parameters.phys_a0**2
+                data = np.column_stack([ele, *cs])
+                print('[I{0:}/{1:} E{2:}/{3:}] e, cs =  {4:.4f} eV {5:.6f} ang^2'.format(nin_i, Ni, en, Ne,
+                    ele * self.parameters.phys_h0, cs[0]))
+                np.savetxt(f, data, fmt=fmt)
+
+                en += 1
+
+            print('Saving cross sections to "{}"...'.format(filename))
+            f.close()
+
+            nin_i += 1
+        
+    
+    def gen_energy_grid(self):
+        '''
+        Generate energy grid - linear, logarithmic or variable
+        '''
+        grid_type = self.parameters.grid_type
+        emin = self.parameters.emin
+        emax = self.parameters.emax
+        enum = self.parameters.enum
+        var_dens = self.parameters.var_dens
+
+        if grid_type == 'lin':
+            return grids.lin(emin, emax, enum)
+        elif grid_type == 'log':
+            return grids.log(emin, emax, enum)
+        elif grid_type == 'var':
+            return grids.var(emin, emax, enum, var_dens)
+        else:
+            raise ValueError('Unknown value of "{}".'.format(grid_type))
+
+
+def vib_state_str(ns):
+
+    s = '('
+    for ni in ns:
+        s += str(ni) + ','
+
+    return s[0:-1] + ')'
+    
+
+def main():
+
+    params = cf.Config('config/config.ini', 'constants.ini')
+    calc = model.Model(params)
+
+    Nin = params.Nin
+    fi_states, cs = calc.VEcs(0.1, Nin)
+
+    print(fi_states)
+    print(cs)
+
+
+
+if __name__ == '__main__':
+    #main()
+    App().run()

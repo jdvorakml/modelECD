@@ -2,25 +2,21 @@
 
 import numpy as np
 import scipy.sparse
-import scipy.linalg
+import matplotlib.pyplot as plt
 
-
+# =============================================================================
 class Hamiltonian:
 
-    def __init__(self, model, parameters):
+    def __init__(self, modelfns, parameters):
 
-        self.model = model
+        self.modelfns = modelfns
         
-        self.Nd = self.model.Nd
-        self.NQ = self.model.NQ
+        self.Nd = self.modelfns.Nd
+        self.NQ = self.modelfns.NQ
         self.Nb = np.array(parameters.Nb)
         self.N = np.prod(self.Nb)
 
-        self.__str__()
-   
-        self.H = self.get_no_e_H()
-
-        self.plot_matrix(self.H)
+        self.H = self._get_no_e_H()
 
 
     def __str__(self):
@@ -28,54 +24,78 @@ class Hamiltonian:
         print('-' * 80)
         print('Hamiltonian: Parameters of the Hamiltonian in the basis:')
         print('-' * 80)
-
+        
         print('Nd = ', self.Nd)
         print('NQ = ', self.NQ)
         for i in range(len(self.Nb)):
             print('N' + str(i+1) + ' = ', self.Nb[i])
-        
+       
         print('N = ', self.N)
         print('N * Nd = ', self.N * self.Nd)
-        print('*' * 80)
 
+        return '*' * 80
 
-    def basis_index(self, ns):
-
-        ind = 0
-        for i in reversed(range(self.NQ)):
-            size = 1
-            for j in range(i+1, self.NQ):
-                size *= self.Nb[j]
-
-            ind += ns[i] * size
-
-        return ind
-
-
+    
     def get_A(self, energy):
         '''
         Return A = E - Heff(E) for energy E.
         '''
 
         A = self.H.copy()
-        full_diag = A.diagonal() + self.get_e_diagonal(energy)
+        full_diag = A.diagonal() + self._get_e_diagonal(energy)
         A.setdiag(full_diag)
 
         return A
+    
+   
+    def plot_matrix(self, matrix):
+        '''
+        Plot structure of a matrix.
+        '''
+        matrix = matrix.toarray()
+       
+        title = 'number of discrete states Nd = ' + str(self.Nd) 
+        title += ', number of vib modes NQ = ' + str(self.NQ) + '\n'
+        title += 'basis sizes in Q modes: '
+        for ni in range(self.NQ):
+            title += 'N' + str(ni+1) + ' = ' + str(self.Nb[ni]) + ', '
+        title = title[0:-2]
+        title += '\ntotal basis size N = ' + str(self.N) + '\n'
+        title += 'total size Nd * N = ' + str(self.Nd * self.N)
+
+        plt.title(title)
+        for i in range(1, self.Nd):
+            plt.hlines(i * self.N - 0.5, 0, self.Nd * self.N, alpha=1.0)
+            plt.vlines(i * self.N - 0.5, 0, self.Nd * self.N, alpha=1.0)
+ 
+        size = self.N
+        alpha = 0.4
+        for ni in range(self.NQ-1):
+            size /= self.Nb[ni]
+            x = size
+            while x < self.N * self.Nd:
+                plt.hlines(x - 0.5, 0, self.Nd * self.N, alpha=alpha)
+                plt.vlines(x - 0.5, 0, self.Nd * self.N, alpha=alpha)
+                x += size
+            
+            alpha /= 2
+    
+        plt.spy(matrix, markersize=2)
+        plt.show()
 
 
-    def get_no_e_H(self):
+    def _get_no_e_H(self):
         '''
         Return energy independent part of E - Heff as a scipy sparse diags matrix.
         '''
         
         # main diagonal
-        diag = self.get_no_e_diagonal()
+        diag = self._get_no_e_diagonal()
        
         # offdiagonals from V
-        offsets, offdiags = self.get_main_offdiags()
+        offsets, offdiags = self._get_main_offdiags()
         # offdiagonal from U
-        offset2, offdiags2 = self.get_offdiags()
+        offset2, offdiags2 = self._get_offdiags()
         
         # if there is a diagonal in offdiags2 which begins in the same
         # position as a diagonal from offdiags then sum these diagonals
@@ -110,52 +130,14 @@ class Hamiltonian:
         
         return scipy.sparse.diags(diagonals, off)
 
-
-    def plot_matrix(self, matrix):
-        '''
-        Plot structure of a matrix.
-        '''
-
-        import matplotlib.pyplot as plt
-        matrix = matrix.toarray()
-       
-        title = 'number of discrete states Nd = ' + str(self.Nd) 
-        title += ', number of vib modes NQ = ' + str(self.NQ) + '\n'
-        title += 'basis sizes in Q modes: '
-        for ni in range(self.NQ):
-            title += 'N' + str(ni+1) + ' = ' + str(self.Nb[ni]) + ', '
-        title = title[0:-2]
-        title += '\ntotal basis size N = ' + str(self.N) + '\n'
-        title += 'total size Nd * N = ' + str(self.Nd * self.N)
-
-        plt.title(title)
-        plt.spy(matrix, markersize=2)
-        for i in range(1, self.Nd):
-            plt.hlines(i * self.N - 0.5, 0, self.Nd * self.N, alpha=1.0)
-            plt.vlines(i * self.N - 0.5, 0, self.Nd * self.N, alpha=1.0)
- 
-        size = self.N
-        alpha = 0.4
-        for ni in range(self.NQ-1):
-            size /= self.Nb[ni]
-            x = size
-            while x < self.N * self.Nd:
-                plt.hlines(x - 0.5, 0, self.Nd * self.N, alpha=alpha)
-                plt.vlines(x - 0.5, 0, self.Nd * self.N, alpha=alpha)
-                x += size
-            
-            alpha /= 2
-
-        plt.show()
-
-    
-    def get_no_e_diagonal(self):
+        
+    def _get_no_e_diagonal(self):
         '''
         Return energy-independent terms of diagonal of -Heff.
         '''
 
-        ns = self.generate_ns_table()
-        diagonal = np.zeros(self.N * self.Nd, dtype=float)
+        ns = self._generate_ns_table()
+        diagonal = np.zeros(self.N * self.Nd, dtype=complex)
  
         istart = 0
         iend = self.N
@@ -165,10 +147,10 @@ class Hamiltonian:
             E0 = np.full(self.N, 0.0, dtype=float)
             dEd = np.full(self.N, 0.0, dtype=float)
             for ni in range(self.NQ):
-                E0 += self.model.omega0[ni] * ns[ni]
-                dEd += 0.5 * (self.model.omegad[d,ni] - self.model.omega0[ni]) * ns[ni]
+                E0 += self.modelfns.omega0[ni] * ns[ni]
+                dEd += 0.5 * (self.modelfns.omegad[d,ni] - self.modelfns.omega0[ni]) * ns[ni]
    
-            diag = np.full(self.N, -self.model.ed[d], dtype=float)
+            diag = np.full(self.N, -self.modelfns.ed[d], dtype=float)
 
             diag -= E0 + dEd
 
@@ -179,12 +161,12 @@ class Hamiltonian:
         return diagonal
 
 
-    def get_e_diagonal(self, energy):
+    def _get_e_diagonal(self, energy):
         '''
         Return energy-dependent terms of diagonal of A = E - Heff.
         '''
 
-        ns = self.generate_ns_table()
+        ns = self._generate_ns_table()
         diagonal = np.full(self.N * self.Nd, energy, dtype=complex)
  
         istart = 0
@@ -194,11 +176,11 @@ class Hamiltonian:
 
             E0 = np.full(self.N, 0.0, dtype=float)
             for ni in range(self.NQ):
-                E0 += self.model.omega0[ni] * ns[ni]
+                E0 += self.modelfns.omega0[ni] * ns[ni]
    
             energies = np.full(self.N, energy, dtype=float)
             energies -= E0
-            vectF = np.vectorize(self.model.F)
+            vectF = np.vectorize(self.modelfns.F)
             diagonal[istart:iend] -= vectF(d, energies)
             istart += self.N
             iend += self.N
@@ -206,7 +188,7 @@ class Hamiltonian:
         return diagonal
 
 
-    def get_main_offdiags(self):
+    def _get_main_offdiags(self):
         '''
         Return offdiagonals of E - Heff, which have origin in discrete states (linear and quadratic dependence
         of Vds on Qs - matrix -V), and positions where these offdiagonals begin. 
@@ -240,7 +222,7 @@ class Hamiltonian:
             dstart = 0
             dend = N
             for d in range(Nd):
-                coef = -self.model.cd[d,ni] / np.sqrt(2.0)
+                coef = -self.modelfns.cd[d,ni] / np.sqrt(2.0)
 
                 if coef != 0.0:
                     pv[dstart:dend] = coef * ppv2
@@ -270,7 +252,7 @@ class Hamiltonian:
             dstart = 0
             dend = N
             for d in range(Nd):
-                coef = -0.25 * (self.model.omegad[d,ni] - self.model.omega0[ni]) / np.sqrt(2.0)
+                coef = -0.25 * (self.modelfns.omegad[d,ni] - self.modelfns.omega0[ni]) / np.sqrt(2.0)
 
                 if coef != 0.0:
                     pv[dstart:dend] = coef * ppv2
@@ -286,7 +268,7 @@ class Hamiltonian:
         return beginnings_lin[::-1] + beginnings_quad[::-1], offdiags_lin[::-1] + offdiags_quad[::-1]
 
 
-    def get_offdiags(self):
+    def _get_offdiags(self):
         '''
         Return offdiagonals of E - Heff, which have origin in vibronic coupling (matrix -U),
         and the positions where these offdiagonals begin.
@@ -319,7 +301,7 @@ class Hamiltonian:
                 dstart = 0
                 dend = N
                 for i in range(nblocks):
-                    coef = -self.model.lambdad[i,dcol+i,ni] / np.sqrt(2.0)
+                    coef = -self.modelfns.lambdad[i,dcol+i,ni] / np.sqrt(2.0)
 
                     if coef != 0.0:
                         pv[dstart:dend] = coef * ppv2
@@ -345,7 +327,7 @@ class Hamiltonian:
         return beginnings[::-1], offdiags[::-1]
 
 
-    def generate_ns_table(self):
+    def _generate_ns_table(self):
 
         ns = np.full((self.NQ, self.N), 0.0, dtype=float)
 
@@ -359,6 +341,4 @@ class Hamiltonian:
             ntile *= nimax
 
         return ns
-
-
-     
+# *****************************************************************************

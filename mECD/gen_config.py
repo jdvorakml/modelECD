@@ -66,7 +66,7 @@ class Config():
                 constants
     '''
 
-    def __init__(self, configfile, constantfile=None):
+    def __init__(self, configfile, unit_conversion=True):
         self.config = configparser.ConfigParser()
         # turn on case-sensitive
         self.config.optionxform = str
@@ -81,24 +81,17 @@ class Config():
         self.configname = configfile
 
         # no file with constants is given
-        if constantfile == None:
-       
+        if not unit_conversion:
             self.set_attributes('config')
 
         # file with constants is given
         else:
-            self.const = configparser.ConfigParser()
-            self.const.optionxform = str
-            self.constname = constantfile
-
-            if os.path.exists(configfile):
-                self.const.read(constantfile)
-            else:
-                print('Config: Configfile {} does not exist!'.format(constantfile))
-                raise SystemExit('=> Calculation is aborted !!!')
-
-            # set units as attributes 
-            self.set_attributes('const')
+            # 1 Hartree in eV, see physics.nist.gov
+            phys_h0 = 27.21138602
+            # Bohr radius in Angstroem
+            phys_a0 = 0.52917721067
+            setattr(self, 'phys_h0', phys_h0)
+            setattr(self, 'phys_a0', phys_a0)
             units = {
                     'eV': self.phys_h0,
                     'eV-1': 1.0 / self.phys_h0,

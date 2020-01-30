@@ -1,23 +1,10 @@
-'''
-Module for defining nonlocal model - potentials V0, Vd, gamma, delta...
-'''
-
 import numpy as np
+import scipy.special
 
-# =============================================================================
-class Model():
-
-    '''
-    Return functions of nonlocal model for given parameters in
-    Config "parameters".
-
-    Parameters:
-        parameters - instance of class Config()
-
-    '''
+class ModelFns:
 
     def __init__(self, parameters):
-        
+
         # store relevant parameters
         self.configname = parameters.configname
         self.phys_h0 = parameters.phys_h0
@@ -52,19 +39,17 @@ class Model():
         self.use_cdelta = parameters.use_cdelta
 
         # use implementation of delta integral in python or C
-        if self.use_cdelta:
-            self.cdelta_init()
-        else:
-            self.delta_int = pydelta_int
-
-        # print parameters
-        self.__str__()
+        #if self.use_cdelta:
+        #    cdelta_init()
+        #else:
+        #    delta_int = pydelta_int
+        self.delta_int = pydelta_int
 
 
     def __str__(self):
 
         print('-' * 80)
-        print('Model: Nonlocal model based on parameters in "{}".'.format(self.configname))
+        print('ModelParams: Nonlocal model based on parameters in "{}".'.format(self.configname))
         print('-' * 80)
 
         print('Nd = ', self.Nd)
@@ -86,7 +71,7 @@ class Model():
         print('gam_l[1:Nd] = ', self.gam_l)
         print('gam_b[1:Nd] = ', self.gam_b)
 
-        print('*' * 80)
+        return '*' * 80
 
 
     def V0(self, Qs):
@@ -149,20 +134,6 @@ class Model():
         return a * 0.5 / np.pi * self.delta_int(e, alpha, b)
 
 
-    def cdelta_init(self):
-
-        import ctypes
-        import os
-        import glob
-
-        filepath = os.path.realpath(__file__)
-        libdir = os.path.abspath(os.path.join(filepath, '../../cfsrc'))
-        libfile = glob.glob(os.path.join(libdir, 'libdelta*.so'))[0]
-        lib = ctypes.CDLL(libfile)
-        self.delta_int = lib.delta_int
-        self.delta_int.argtypes = [ctypes.c_double, ctypes.c_double, ctypes.c_double]
-        self.delta_int.restype = ctypes.c_double
-
 
     def F(self, d, e):
         '''
@@ -174,37 +145,52 @@ class Model():
             return complex(0.0, - 0.5 * self.gamma(d, e)) 
         else:
             return complex(self.delta(d, e), - 0.5 * self.gamma(d, e)) 
-
-
-    def pydelta_int(e, alpha, beta):
-        '''
-        Calculates the integral p.v. int_0^{infty} x^alpha e^{-beta*e} / (E-x) dx.
-        See Domcke aNd MuNdel, J Phys B 18(22), 4491 (1985).
-
-        '''
-
-        gam_alpha = scipy.special.gamma(alpha)
-        ebeta = e * beta
-        piOsin = np.pi / np.sin(np.pi * alpha)
-
-        if ebeta > -5.0:
-            hyp1f1 = scipy.special.hyp1f1(-alpha, 1.0-alpha, ebeta)
-            val = gam_alpha * hyp1f1 / beta**alpha
-
-            if ebeta > 0:
-                val = e**alpha * piOsin * np.cos(np.pi * alpha) - val
-            else:
-                val = (-e)**alpha * piOsin - val
-
-            return val * np.exp(-ebeta)
-
-        else:
-            val = 0.0
-            for i in reversed(range(1, 7)):
-                val = (i + alpha) / (1.0 + i / (val - ebeta))
-
-            val = 1.0 / (val - ebeta)
-
-            return -alpha * gam_alpha / beta**alpha * val
-
 # *****************************************************************************
+
+#def cdelta_init():
+#
+#    import ctypes
+#    import os
+#    import glob
+#
+#    filepath = os.path.realpath(__file__)
+#    libdir = os.path.abspath(os.path.join(filepath, '../../cfsrc'))
+#    libfile = glob.glob(os.path.join(libdir, 'libdelta*.so'))[0]
+#    lib = ctypes.CDLL(libfile)
+#    delta_int = lib.delta_int
+#    delta_int.argtypes = [ctypes.c_double, ctypes.c_double, ctypes.c_double]
+#    delta_int.restype = ctypes.c_double
+
+
+def pydelta_int(e, alpha, beta):
+    '''
+    Calculates the integral p.v. int_0^{infty} x^alpha e^{-beta*e} / (E-x) dx.
+    See Domcke aNd MuNdel, J Phys B 18(22), 4491 (1985).
+
+    '''
+
+    gam_alpha = scipy.special.gamma(alpha)
+    ebeta = e * beta
+    piOsin = np.pi / np.sin(np.pi * alpha)
+
+    if ebeta > -5.0:
+        hyp1f1 = scipy.special.hyp1f1(-alpha, 1.0-alpha, ebeta)
+        val = gam_alpha * hyp1f1 / beta**alpha
+
+        if ebeta > 0:
+            val = e**alpha * piOsin * np.cos(np.pi * alpha) - val
+        else:
+            val = (-e)**alpha * piOsin - val
+
+        return val * np.exp(-ebeta)
+
+    else:
+        val = 0.0
+        for i in reversed(range(1, 7)):
+            val = (i + alpha) / (1.0 + i / (val - ebeta))
+
+        val = 1.0 / (val - ebeta)
+
+        return -alpha * gam_alpha / beta**alpha * val
+
+
