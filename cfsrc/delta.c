@@ -1,6 +1,7 @@
 #include <math.h>
 
 double delta_int(double E, double alpha, double beta);
+void delta_int_vect(double * energies, int ne, double alpha, double beta, double * deltas);
 
 // P\int_0^\infty \frac{ x^\alpha e^{-\beta x} }{ E - x } dx
 double delta_int(double E, double alpha, double beta) {
@@ -36,3 +37,14 @@ double delta_int(double E, double alpha, double beta) {
     }
 }
 
+
+// vectorized version of delta_int
+void delta_int_vect(double * energies, int ne, double alpha, double beta, double * deltas){
+    double e, d;    
+
+    for (int i = 0; i < ne; i++){
+        e = energies[i];
+        d = delta_int(e, alpha, beta);
+        deltas[i] = d;
+    }
+}

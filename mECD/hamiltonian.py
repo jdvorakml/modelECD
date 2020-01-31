@@ -182,8 +182,7 @@ class Hamiltonian:
    
             energies = np.full(self.N, energy, dtype=float)
             energies -= E0
-            vectF = np.vectorize(self.modelfns.F)
-            diagonal[istart:iend] -= vectF(d, energies)
+            diagonal[istart:iend] -= self.modelfns.F_vect(d, energies)
             istart += self.N
             iend += self.N
        

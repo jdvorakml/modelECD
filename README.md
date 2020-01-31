@@ -13,4 +13,9 @@ python -m pip uninstall mECD
 create tar.gz
 python setup.py sdist
 
-libdelta.so has to be located in search paths
+libdelta.so has to be located in search paths (e.g. in ~/.local/lib)
+
+profiling:
+
+in modelECD dir:
+python -m cProfile -o prof mECD/app.py

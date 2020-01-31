@@ -167,5 +167,73 @@ Off-diagonal blocks for $i\neq j = 1,\ldots,N_\mathrm{Q}$
     \end{split}
 \end{equation}
 
-\end{document}
+\subsection*{Running the program}
+Note that throughout this document \verb|python| is alias for \verb|python3|. \\
+Option 1: export path to PYTHONPATH
+\begin{verbatim}
+    export PYTHONPATH=${PYTHONPATH}:${HOME}/projects/modelECD
+\end{verbatim}
+Option 2: install by pip
+\begin{verbatim}
+    cd ${HOME}/projects/modelECD
+    python setup.py sdist
+    cd dist
+    python -m pip install --user mECD-version.tar.gz
+\end{verbatim}
+Note: uninstall by pip
+\begin{verbatim}
+    python -m pip uninstall mECD
+\end{verbatim}
+Then program can be run by 
+\begin{verbatim}
+    python -m mECD
+\end{verbatim}
 
+The program by default uses the configuration file \verb|config.ini| located in the runtime directory.
+To use another configuration file run
+\begin{verbatim}
+    python -m mECD -f path/to/configfile
+\end{verbatim}
+or
+\begin{verbatim}
+    python -m mECD --fconfig path/to/configfile
+\end{verbatim}
+
+The program by default creates (if it does not exist) an output directory called \verb|output| (name specified 
+in configuration file) in the runtime directory. In \verb|output| directory a directory 
+\verb|dirname| is created (name specified in configuration file). The configuration file
+is copied to \verb|dirname| and cross sections are saved to \verb|dirname/cross_sections|.
+If \verb|override = False| and \verb|output/dirname| already exists, a directory \verb|output/dirname_1| will be
+created instead (or \verb|output/dirname_2| etc.). Program can also run in a simplified version invoked by
+\begin{verbatim}
+    python -m mECD -s
+\end{verbatim}
+or
+\begin{verbatim}
+    python -m mECD --simple
+\end{verbatim}
+In this case cross sections are saved to \verb|cross_sections| directory created in the runtime directory.
+The configuration file is not copied.
+
+If \verb|use_cdelta = True| then \verb|libdelta.so| has to exist and be located in a directory that is
+included in system library paths.
+
+\subsection*{Profiling using cProfile}
+Profiling using cProfile can be done only from the main directory of the project, i.e.
+\begin{verbatim}
+    /home/jdvorak/projects/modelECD
+\end{verbatim}
+by 
+\begin{verbatim}
+    python -m cProfile -o prof mECD/app.py
+\end{verbatim}
+A graph can be generated from the file prof by
+\begin{verbatim}
+    gprof2dot -f pstats prof | dot -Tpng -o graph.png
+\end{verbatim}
+There is a bash script for it in 
+\begin{verbatim}
+    /home/jdvorak/projects/modelECD/scripts
+\end{verbatim}
+
+\end{document}

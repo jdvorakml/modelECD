@@ -44,9 +44,12 @@ class ModelFns:
 
         # use implementation of delta integral in python or C
         if self.use_cdelta:
-            self.delta_int = cdelta_init()
+            cdelta = CDeltaLib()
+            self.delta_int = cdelta.delta_int
+            self.delta_int_vect = cdelta.delta_int_vect
         else:
             self.delta_int = pydelta_int
+            self.delta_int_vect = pydelta_int_vect
 
 
     def __str__(self):
@@ -115,7 +118,7 @@ class ModelFns:
     
     def gamma(self, d, e):
         '''
-        Gamma_d(E) = ad * e^(ld+0.5) exp(-bd*e), d = 1,..., Nd, e = energy
+        Gamma_d(e) = ad * e^(ld+0.5) exp(-bd*e), d = 1,..., Nd, e = energy
         '''
 
         if e < 0.0:
@@ -137,6 +140,35 @@ class ModelFns:
         return a * 0.5 / np.pi * self.delta_int(e, alpha, b)
 
 
+    def gamma_vect(self, d, energies):
+        '''
+        Vectorized version of Gamma_d(e) = ad * e^(ld+0.5) exp(-bd*e), d = 1,..., Nd,
+        e = energy from vector energies
+        '''
+
+        mask = energies > 0.0
+        gammas = np.zeros_like(energies)
+        
+        a = self.gam_a[d]
+        alpha = self.gam_l[d] + 0.5
+        b = self.gam_b[d]
+        
+        gammas[mask] = a * energies[mask]**alpha * np.exp(-b * energies[mask])
+
+        return gammas
+
+
+    def delta_vect(self, d, energies):
+        '''
+        Vectorized version of Delta_d(E) = p.v./2pi int Gamma_d(e) /(E-e) de, d = 1,..., Nd
+        '''
+
+        alpha = self.gam_l[d] + 0.5
+        a = self.gam_a[d]
+        b = self.gam_b[d]
+    
+        return a * 0.5 / np.pi * self.delta_int_vect(energies, alpha, b)
+
 
     def F(self, d, e):
         '''
@@ -148,21 +180,57 @@ class ModelFns:
             return complex(0.0, - 0.5 * self.gamma(d, e)) 
         else:
             return complex(self.delta(d, e), - 0.5 * self.gamma(d, e)) 
+
+
+    def F_vect(self, d, energies):
+        '''
+        Vectorized version of F_d(E) = Delta_d(E) - i/2 Gamma_d(E), d = 1,..., Nd
+
+        '''
+
+        # if gamma is energy independent than assume delta = 0
+        if self.is_gamma_const:
+            return - 0.5 * self.gamma_vect(d, energies) * 1j
+        else:
+            return self.delta_vect(d, energies) - 0.5 * self.gamma_vect(d, energies) * 1j
+
+        
+
 # *****************************************************************************
+class CDeltaLib:
 
-def cdelta_init():
+    def __init__(self):
 
-    import ctypes
-    import ctypes.util
-    import os
-    import glob
+        import ctypes
 
-    lib = ctypes.CDLL('libdelta.so')
-    delta_int = lib.delta_int
-    delta_int.argtypes = [ctypes.c_double, ctypes.c_double, ctypes.c_double]
-    delta_int.restype = ctypes.c_double
+        lib = ctypes.CDLL('libdelta.so')
+    
+        self._delta_int = lib.delta_int
+        self._delta_int.argtypes = [ctypes.c_double, ctypes.c_double, ctypes.c_double]
+        self._delta_int.restype = ctypes.c_double
 
-    return delta_int
+        self._delta_int_vect = lib.delta_int_vect
+        self._delta_int_vect.argtypes = [np.ctypeslib.ndpointer(dtype=np.float64), ctypes.c_int, 
+            ctypes.c_double, ctypes.c_double, np.ctypeslib.ndpointer(dtype=np.float64)]
+
+    def delta_int(self, e, alpha, beta):
+
+        return self._delta_int(e, alpha, beta)
+
+
+    def delta_int_vect(self, energies, alpha, beta):
+
+        deltas = np.zeros_like(energies)
+        self._delta_int_vect(energies, len(energies), alpha, beta, deltas)
+
+        return deltas
+
+
+def pydelta_int_vect(energies, alpha, beta):
+
+    dvect = np.vectorize(pydelta_int)
+
+    return dvect(energies, alpha, beta)
 
 
 def pydelta_int(e, alpha, beta):

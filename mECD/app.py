@@ -14,14 +14,14 @@ class App:
     def __init__(self):
         
         # parse command line arguments
-        parser = argparse.ArgumentParser(description='Calculate VE cross sections in ECD model')
+        parser = argparse.ArgumentParser(prog='mECD', description='Calculate VE cross sections in ECD model')
         default_config = 'config.ini'
         parser.add_argument('-f', '--fconfig', type=str,
                 default=default_config, 
                 help='configuration file (default: ' + default_config + ')')
 
         parser.add_argument('-s', '--simple', action='store_true',
-                help='simple run - directory dirname is created in runtime dir')
+                help='simple run - only cross_sections dir is created in runtime dir')
 
         args = parser.parse_args()
         self.configfile = args.fconfig
