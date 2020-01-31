@@ -2,8 +2,8 @@ import numpy as np
 import scipy.sparse.linalg
 import itertools
 
-from . import modelfns
-from . import hamiltonian
+import mECD.modelfns as modelfns
+import mECD.hamiltonian as hamiltonian
 
 # =============================================================================
 class Model():

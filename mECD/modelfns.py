@@ -16,7 +16,7 @@ class ModelFns:
         NQ = self.NQ
 
         self.omega0 = parameters.omega0
-        if isinstance(self.omega0, float) or isinstance(self.omega, int):
+        if isinstance(self.omega0, float) or isinstance(self.omega0, int):
             self.omega0 = np.array([self.omega0])
         self.ed = np.zeros(Nd)
         for jd in range(Nd):

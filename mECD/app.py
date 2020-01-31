@@ -4,10 +4,10 @@ import argparse
 import shutil
 import timeit
 import numpy as np
-from . import gen_config as cf
-from . import model
-from . import files_and_dirs as fdtools
-from . import grids
+import mECD.gen_config as cf
+import mECD.model as model
+import mECD.files_and_dirs as fdtools
+import mECD.grids as grids
 
 class App:
 
