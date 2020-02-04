@@ -1,7 +1,5 @@
 import numpy as np
 import scipy.sparse.linalg
-import itertools
-
 import mECD.modelfns as modelfns
 import mECD.hamiltonian as hamiltonian
 
@@ -18,10 +16,7 @@ class Model():
         self.Nb = np.array(parameters.Nb)
         self.N = np.prod(self.Nb)
         
-        self.Nfi = parameters.Nfi
-        if isinstance(self.Nfi, int):
-            self.Nfi = np.array([self.Nfi])
-
+        
         self.ham = hamiltonian.Hamiltonian(self.modelfns, parameters)
         print(self.ham)
 
@@ -31,10 +26,6 @@ class Model():
         # choose solve method
         self._init_solve(parameters.method)
 
-        # generate all final states
-        self.fi_states = gen_all_vib_states(self.Nfi)
-        
-                
 
     def VEcs(self, el_energy, Nin):
 
@@ -49,10 +40,16 @@ class Model():
         # solve Ax = b with A = E - Heff for all right-hand sides b
         A = self.ham.get_A(total_energy)
         b = self._gen_bs(Nin)
-        X = self.solve(A, b)
+        Xsol = self.solve(A, b)
+
+        X = np.zeros_like(b)
+        if self.Nd == 1:
+            X[:,0] = Xsol
+        else:
+            X = Xsol
 
         # get all final states
-        fi_states = self.fi_states
+        fi_states = self.modelfns.fi_states()
         Nf = len(fi_states)
         fi_inds = self._gen_state_inds(fi_states)
 
@@ -119,12 +116,4 @@ def solve_scipy_sparse(A, b):
     return scipy.sparse.linalg.spsolve(A.tocsc(), b)
 
 
-def gen_all_vib_states(max_ns):
-
-    iterables = []
-    for ni in range(len(max_ns)):
-        iterables.append([i for i in range(max_ns[ni]+1)])
-
-    return list(itertools.product(*iterables))
-
-        
+       

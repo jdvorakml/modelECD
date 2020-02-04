@@ -1,6 +1,8 @@
 import numpy as np
 import scipy.special
+import itertools
 
+# =============================================================================
 class ModelFns:
 
     def __init__(self, parameters):
@@ -18,6 +20,9 @@ class ModelFns:
         self.omega0 = parameters.omega0
         if isinstance(self.omega0, float) or isinstance(self.omega0, int):
             self.omega0 = np.array([self.omega0])
+        else:
+            self.omega0 = np.array(self.omega0)
+
         self.ed = np.zeros(Nd)
         for jd in range(Nd):
             self.ed[jd] = getattr(parameters, 'ed' + str(jd+1))
@@ -33,11 +38,33 @@ class ModelFns:
             for kd in range(jd+1,Nd):
                 self.lambdad[jd,kd] = np.array(getattr(parameters, 'lambdad' + str(jd+1) + str(kd+1)))
 
-        self.gam_a = np.array(parameters.gam_a)
-        self.gam_l = np.array(parameters.gam_l)
-        self.gam_b = np.array(parameters.gam_b)
+        self.gam_a = parameters.gam_a
+        if isinstance(self.gam_a, float) or isinstance(self.gam_a, int):
+            self.gam_a = np.array([self.gam_a])
+        else:
+            self.gam_a = np.array(self.gam_a)
+        self.gam_l = parameters.gam_l
+        if isinstance(self.gam_l, float) or isinstance(self.gam_l, int):
+            self.gam_l = np.array([self.gam_l])
+        else:
+            self.gam_l = np.array(self.gam_l)
+
+        self.gam_b = parameters.gam_b
+        if isinstance(self.gam_b, float) or isinstance(self.gam_b, int):
+            self.gam_b = np.array([self.gam_b])
+        else:
+            self.gam_b = np.array(self.gam_b)
+
         # atomic units
         self.gam_a = self.gam_a * self.phys_h0**(0.5 + self.gam_l)
+
+        self.Nin = parameters.Nin
+        if isinstance(self.Nin, int):
+            self.Nin = np.array([self.Nin])
+
+        self.Nfi = parameters.Nfi
+        if isinstance(self.Nfi, int):
+            self.Nfi = np.array([self.Nfi])
 
         self.is_gamma_const = parameters.is_gamma_const
         self.use_cdelta = parameters.use_cdelta
@@ -50,6 +77,8 @@ class ModelFns:
         else:
             self.delta_int = pydelta_int
             self.delta_int_vect = pydelta_int_vect
+
+        self.parameters = parameters
 
 
     def __str__(self):
@@ -185,7 +214,6 @@ class ModelFns:
     def F_vect(self, d, energies):
         '''
         Vectorized version of F_d(E) = Delta_d(E) - i/2 Gamma_d(E), d = 1,..., Nd
-
         '''
 
         # if gamma is energy independent than assume delta = 0
@@ -194,9 +222,24 @@ class ModelFns:
         else:
             return self.delta_vect(d, energies) - 0.5 * self.gamma_vect(d, energies) * 1j
 
-        
 
+    def in_states(self):
+        '''
+        Return all initial states of V0.
+        '''
+
+        return gen_all_vib_states(self.Nin)
+
+
+    def fi_states(self):
+        '''
+        Return all final states of V0.
+        '''
+
+        return gen_all_vib_states(self.Nfi)
 # *****************************************************************************
+
+# =============================================================================
 class CDeltaLib:
 
     def __init__(self):
@@ -263,5 +306,13 @@ def pydelta_int(e, alpha, beta):
         val = 1.0 / (val - ebeta)
 
         return -alpha * gam_alpha / beta**alpha * val
+# *****************************************************************************
 
 
+def gen_all_vib_states(max_ns):
+
+    iterables = []
+    for ni in range(len(max_ns)):
+        iterables.append([i for i in range(max_ns[ni]+1)])
+
+    return list(itertools.product(*iterables))

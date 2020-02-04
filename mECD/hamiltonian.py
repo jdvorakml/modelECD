@@ -18,6 +18,7 @@ class Hamiltonian:
             self.Nb = np.array([self.Nb])
         self.N = np.prod(self.Nb)
 
+        self.E0_all = self._E0_all()
         self.H = self._get_no_e_H()
 
 
@@ -168,25 +169,27 @@ class Hamiltonian:
         Return energy-dependent terms of diagonal of A = E - Heff.
         '''
 
-        ns = self._generate_ns_table()
         diagonal = np.full(self.N * self.Nd, energy, dtype=complex)
- 
         istart = 0
         iend = self.N
-      
         for d in range(self.Nd):
-
-            E0 = np.full(self.N, 0.0, dtype=float)
-            for ni in range(self.NQ):
-                E0 += self.modelfns.omega0[ni] * ns[ni]
-   
             energies = np.full(self.N, energy, dtype=float)
-            energies -= E0
+            energies -= self.E0_all
             diagonal[istart:iend] -= self.modelfns.F_vect(d, energies)
             istart += self.N
             iend += self.N
        
         return diagonal
+
+
+    def _E0_all(self):
+
+        ns = self._generate_ns_table()
+        E0 = np.full(self.N, 0.0, dtype=float)
+        for ni in range(self.NQ):
+            E0 += self.modelfns.omega0[ni] * ns[ni]
+
+        return E0
 
 
     def _get_main_offdiags(self):

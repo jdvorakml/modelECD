@@ -14,7 +14,7 @@ class App:
     def __init__(self):
         
         # parse command line arguments
-        parser = argparse.ArgumentParser(prog='mECD', description='Calculate VE cross sections in ECD model')
+        parser = argparse.ArgumentParser(prog='mECD', description='Calculate VE cross sections in ECD model.')
         default_config = 'config.ini'
         parser.add_argument('-f', '--fconfig', type=str,
                 default=default_config, 
@@ -85,24 +85,16 @@ class App:
 
         el_energies = self.gen_energy_grid()
         Ne = len(el_energies)
-        Nins = self.parameters.Nin
-        if isinstance(Nins, int):
-            Nins = np.array([Nins])
-        in_states = model.gen_all_vib_states(Nins)
+        in_states = mECD.modelfns.in_states()
         Ni = len(in_states)
         nin_i = 1
         for nin in in_states:
             
             print('Calculating VE ' + vib_state_str(nin) + '-> all final states...')
-            fi_states = mECD.fi_states
+            fi_states = mECD.modelfns.fi_states()
             
             # create files for cross sections
-            filename = 'VEin'
-            for ni in nin:
-                filename += str(ni) + '_'
-            filename = filename[0:-1]
-            filename += '.dt'
-
+            filename = in_vib_filename(nin)
             filename = os.path.join(self.cs_dir, filename)
             f = open(filename, 'wb')
 
@@ -167,6 +159,17 @@ def vib_state_str(ns):
         s += str(ni) + ','
 
     return s[0:-1] + ')'
+
+
+def in_vib_filename(nin):
+    
+    filename = 'VEin'
+    for ni in nin:
+        filename += str(ni) + '_'
+        
+    filename = filename[0:-1]
+    return filename + '.dt'
+
     
 
 if __name__ == '__main__':
