@@ -1,9 +1,10 @@
 # cross section of vibrational excitation in ECD model
+# name of the model = model_fig6
 # initial vibrational state of molecule in = (0) (excitations in Q vib modes)
 # columns:
 # col1 = electron energy (eV)
-# col2 = VEcs in -> fi (0) (ang^2)
-# col3 = VEcs in -> fi (1) (ang^2)
+# col2 = VEcs in -> fi (0) (dimensionless)
+# col3 = VEcs in -> fi (1) (dimensionless)
 1.000000e-01  7.48317345e-01  0.00000000e+00
 1.079079e-01  6.95403824e-01  0.00000000e+00
 1.158158e-01  6.49723682e-01  0.00000000e+00

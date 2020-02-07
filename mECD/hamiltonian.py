@@ -51,22 +51,27 @@ class Hamiltonian:
         return A
     
    
-    def plot_matrix(self, matrix):
+    def plot_matrix(self, matrix, description=None):
         '''
         Plot structure of a matrix.
         '''
         matrix = matrix.toarray()
-       
-        title = 'number of discrete states Nd = ' + str(self.Nd) 
-        title += ', number of vib modes NQ = ' + str(self.NQ) + '\n'
+         
+        if description is None:
+            title = ''
+        else:
+            title = description + '\n'
+
+        title += 'number of discrete states Nd = ' + str(self.Nd) 
+        title += ', number of vib modes NQ = ' + str(self.NQ) + ', '
         title += 'basis sizes in Q modes: '
         for ni in range(self.NQ):
             title += 'N' + str(ni+1) + ' = ' + str(self.Nb[ni]) + ', '
         title = title[0:-2]
-        title += '\ntotal basis size N = ' + str(self.N) + '\n'
+        title += '\ntotal basis size N = ' + str(self.N) + ', '
         title += 'total size Nd * N = ' + str(self.Nd * self.N)
 
-        plt.title(title)
+        plt.title(title, fontsize=10)
         for i in range(1, self.Nd):
             plt.hlines(i * self.N - 0.5, 0, self.Nd * self.N, alpha=1.0)
             plt.vlines(i * self.N - 0.5, 0, self.Nd * self.N, alpha=1.0)
@@ -151,7 +156,9 @@ class Hamiltonian:
             dEd = np.full(self.N, 0.0, dtype=float)
             for ni in range(self.NQ):
                 E0 += self.modelfns.omega0[ni] * ns[ni]
-                dEd += 0.5 * (self.modelfns.omegad[d,ni] - self.modelfns.omega0[ni]) * ns[ni]
+                kd = self.modelfns.kd[d,ni]
+                omg0 = self.modelfns.omega0[ni]
+                dEd += 0.5 * (kd - omg0) * ns[ni]
    
             diag = np.full(self.N, -self.modelfns.ed[d], dtype=float)
 
@@ -256,7 +263,10 @@ class Hamiltonian:
             dstart = 0
             dend = N
             for d in range(Nd):
-                coef = -0.25 * (self.modelfns.omegad[d,ni] - self.modelfns.omega0[ni]) / np.sqrt(2.0)
+                #coef = -0.25 * (self.modelfns.kd[d,ni] - self.modelfns.omega0[ni]) / np.sqrt(2.0)
+                kd = self.modelfns.kd[d,ni]
+                omg0 = self.modelfns.omega0[ni]
+                coef = -0.25 * (kd - omg0)
 
                 if coef != 0.0:
                     pv[dstart:dend] = coef * ppv2

@@ -43,7 +43,7 @@ Matrix $V$ is diagonal with matrix elements
 \end{equation}
 \begin{equation}
     V_{\mathrm{d}i} = \epsilon_{\mathrm{d}i} + \sum_{j=1}^{N_{\mathrm{Q}}} c_{\mathrm{d}ij} Q_j
-    +\frac{1}{2}\sum_{j=1}^{N_{\mathrm{Q}}} \omega_{\mathrm{d}ij}Q_j^2.
+    +\frac{1}{2}\sum_{j=1}^{N_{\mathrm{Q}}} k_{\mathrm{d}ij}Q_j^2. \label{Vd}
 \end{equation}
 Matrix $U$ is symmetric and contains only non-diagonal elements
 \begin{equation}
@@ -87,12 +87,12 @@ see Table~\ref{tab:parameters}.
         & &  cd2 = value21, value22,\ldots,value2NQ\\
         & &  \ldots\\
         & &  cdNd = valueNd1, valueNd2,\ldots,valueNdNQ\\
-        $\omega_{\mathrm{d}}$ & matrix with $N_{\mathrm{d}}$ rows and $N_{\mathrm{Q}}$ columns & 
+        $k_{\mathrm{d}}$ & matrix with $N_{\mathrm{d}}$ rows and $N_{\mathrm{Q}}$ columns & 
         rows are given separately \\
-        & &  omegad1 = value11, value12,\ldots,value1NQ\\
-        & &  omegad2 = value21, value22,\ldots,value2NQ\\
+        & &  kd1 = value11, value12,\ldots,value1NQ\\
+        & &  kd2 = value21, value22,\ldots,value2NQ\\
         & &  \ldots\\
-        & &  omegadNd = valueNd1, valueNd2,\ldots,valueNdNQ\\
+        & &  kdNd = valueNd1, valueNd2,\ldots,valueNdNQ\\
         $\lambda_{\mathrm{d}}$ & $N_{\mathrm{d}}\times N_{\mathrm{d}}$ matrix of vectors
         of size $N_{\mathrm{Q}}$ & off-diagonal elements are given individually, \\
         & & e.g. for $N_{\mathrm{d}}=2$ and $N_{\mathrm{Q}}=3$\\
@@ -147,12 +147,12 @@ Diagonal blocks for $i = 1,\ldots,N_{\mathrm{d}}$
 \begin{equation}
     \begin{split}
         \langle m\vert (E-H_{\mathrm{eff}}(E))_{ii}\vert n\rangle & = 
-        \left[E - \epsilon_{\mathrm{d}i} - \frac{1}{2} \sum_{j=1}^{N_\mathrm{Q}} 
-        \left(\omega_{\mathrm{d}ij} -\omega_{0j}\right)\left(n_j + \frac{1}{2}\right) 
+        \left[E - \epsilon_{\mathrm{d}i} - E_0(n) - \frac{1}{2} \sum_{j=1}^{N_\mathrm{Q}} 
+        \left(k_{\mathrm{d}ij} -\omega_{0j}\right)\left(n_j + \frac{1}{2}\right) 
         - F_i(E-E_0(n))\right] \delta_{mn} \\
         & - \sum_{j=1}^{N_\mathrm{Q}}\frac{c_{\mathrm{d}ij}}{\sqrt{2}}\left(
         \sqrt{n_j}\delta_{m_jn_j-1} + \sqrt{n_j+1}\delta_{m_jn_j+1}\right) \delta_{\hat{m}_j\hat{n}_j} \\
-        & - \frac{1}{4}\sum_{j=1}^{N_\mathrm{Q}} \left(\omega_{\mathrm{d}ij} -\omega_{0j}\right)
+        & - \frac{1}{4}\sum_{j=1}^{N_\mathrm{Q}} \left(k_{\mathrm{d}ij} -\omega_{0j}\right)
         \left(\sqrt{n_j\left(n_j-1\right)}\delta_{m_jn_j-2} +
         \sqrt{\left(n_j+1\right)\left(n_j+2\right)}\delta_{m_jn_j+2}\right) \delta_{\hat{m}_j\hat{n}_j}
     \end{split}
@@ -166,6 +166,56 @@ Off-diagonal blocks for $i\neq j = 1,\ldots,N_\mathrm{Q}$
         \sqrt{n_k}\delta_{m_kn_k-1} + \sqrt{n_k+1}\delta_{m_kn_k+1}\right)\delta_{\hat{m}_k\hat{n}_k}
     \end{split}
 \end{equation}
+
+\subsection*{Dimensionless units}
+
+Transition between some physical units (atomic units) and natural oscillator units (dimensionless).
+Let's have a physical system with mass $\mu$ and two potential harmonic curves $V_0$ and $V_\mathrm{d}$
+with frequencies $\omega_0$ and $\omega_\mathrm{d}$ (all in physical units), i.e.
+\begin{equation}
+    V_0(r) = \frac{1}{2}\mu \omega_0^2 r^2,
+\end{equation}
+\begin{equation}
+    V_\mathrm{d}(r) = \frac{1}{2}\mu \omega_\mathrm{d}^2 r^2.
+\end{equation}
+Schrodinger equation for $V_0$
+\begin{equation}
+    \left(-\frac{\hbar^2}{2\mu}\frac{\mathrm{d}^2}{\mathrm{d}r^2} +
+    \frac{1}{2}\mu\omega_0^2r^2 - E\right) \psi(r) = 0.
+\end{equation}
+We substitute $r = Q r_0$, where $Q$ is dimensionless distance, $\psi(r) =\psi(r_0Q) =
+\psi(f(Q)) \equiv \phi(Q)$
+\begin{equation}
+    \left(-\frac{\hbar^2}{2\mu r_0^2}\frac{\mathrm{d}^2}{\mathrm{d}Q^2} +
+    \frac{1}{2}\mu\omega_0^2r_0^2Q^2 - E\right) \phi(Q) = 0.
+\end{equation}
+We multiple the previous equation by $2\mu r_0^2/\hbar^2$
+\begin{equation}
+    \left(-\frac{\mathrm{d}^2}{\mathrm{d}Q^2} +
+    \frac{\mu^2\omega_0^2r_0^4}{\hbar^2}Q^2 - \frac{2\mu r_0^2}{\hbar^2}E\right) \phi(Q) = 0.
+\end{equation}
+Now
+\begin{equation}
+    \frac{\mu^2\omega_0^2r_0^4}{\hbar^2} = 1 \implies r_0 = \sqrt{\frac{\hbar}{\mu \omega_0}}.
+\end{equation}
+In dimensional units defined by $Q = r / r_0$ (and $\hbar = 1$), potentials $V_0$ and
+$V_\mathrm{d}$ have the following forms
+\begin{equation}
+    V_0(r) = \frac{1}{2}\mu \omega_0^2 r^2 \implies V_0(Q) = \frac{1}{2} \omega_0 Q^2
+\end{equation}
+\begin{equation}
+    V_\mathrm{d}(r) = \frac{1}{2}\mu \omega_\mathrm{d}^2 r^2 \implies V_\mathrm{d}(Q) = 
+    \frac{1}{2}\frac{\omega_\mathrm{d}^2}{\omega_0} Q^2 \equiv \frac{1}{2} k_\mathrm{d}Q^2
+\end{equation}
+The potentials of the discrete states parametrized by Eq.~\eqref{Vd}
+in the dimensional units have the distance between energy levels given by
+\begin{equation}
+    \omega_{\mathrm{d}ij} = \sqrt{k_{\mathrm{d}ij}\omega_{0j}},
+    ~~\mathrm{for}~i=1,\ldots,N_{\mathrm{d}}~~\mathrm{and}~~j=1,\ldots,N_{\mathrm{Q}}
+\end{equation}
+
+
+
 
 \subsection*{Running the program}
 Note that throughout this document \verb|python| is alias for \verb|python3|. \\

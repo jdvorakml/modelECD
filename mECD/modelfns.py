@@ -6,10 +6,12 @@ import itertools
 class ModelFns:
 
     def __init__(self, parameters):
-
-        # store relevant parameters
+   
+        # store all parameters
+        self.parameters = parameters
+        # additionally parse model parameters
+        self.modelname = parameters.modelname
         self.configname = parameters.configname
-        self.phys_h0 = parameters.phys_h0
 
         self.Nd = parameters.Nd
         self.NQ = parameters.NQ
@@ -27,10 +29,10 @@ class ModelFns:
         for jd in range(Nd):
             self.ed[jd] = getattr(parameters, 'ed' + str(jd+1))
 
-        self.omegad = np.zeros((Nd, NQ))
-        self.cd = np.zeros_like(self.omegad)
+        self.kd = np.zeros((Nd, NQ))
+        self.cd = np.zeros_like(self.kd)
         for jd in range(Nd):
-            self.omegad[jd] = np.array(getattr(parameters, 'omegad' + str(jd+1)))
+            self.kd[jd] = np.array(getattr(parameters, 'kd' + str(jd+1)))
             self.cd[jd] = np.array(getattr(parameters, 'cd' + str(jd+1)))
 
         self.lambdad = np.zeros((Nd,Nd,NQ))
@@ -56,7 +58,7 @@ class ModelFns:
             self.gam_b = np.array(self.gam_b)
 
         # atomic units
-        self.gam_a = self.gam_a * self.phys_h0**(0.5 + self.gam_l)
+        #self.gam_a = self.gam_a * self.phys_h0**(0.5 + self.gam_l)
 
         self.Nin = parameters.Nin
         if isinstance(self.Nin, int):
@@ -78,7 +80,8 @@ class ModelFns:
             self.delta_int = pydelta_int
             self.delta_int_vect = pydelta_int_vect
 
-        self.parameters = parameters
+        
+        #import pdb; pdb.set_trace()
 
 
     def __str__(self):
@@ -90,8 +93,8 @@ class ModelFns:
         print('Nd = ', self.Nd)
         print('NQ = ', self.NQ)
         print('omega0[1:NQ] = ', self.omega0)
-        print('omegad[1:Nd,1:NQ] = ')
-        print(self.omegad)
+        print('kd[1:Nd,1:NQ] = ')
+        print(self.kd)
         print()
         print('ed[1:Nd] = ', self.ed)
         print('cd[1:Nd,1:NQ] = ')
@@ -114,6 +117,9 @@ class ModelFns:
         Neutral potential
         '''
 
+        if isinstance(Qs, float) or isinstance(Qs, int):
+            Qs = np.array([Qs])
+
         v = 0.0
         for iq in range(self.NQ):
             v += 0.5 * self.omega0[iq] * Qs[iq]**2
@@ -125,6 +131,10 @@ class ModelFns:
         '''
         Energy of vibrational states of neutral potential
         '''
+    
+        if isinstance(ns, float) or isinstance(ns, int):
+            ns = np.array([ns])
+
 
         e = 0.0
         for iq in range(self.NQ):
@@ -138,23 +148,44 @@ class ModelFns:
         Discrete-state potential
         '''
        
+        if isinstance(Qs, float) or isinstance(Qs, int):
+            Qs = np.array([Qs])
+
         v = self.ed[d]
         for iq in range(self.NQ):
-            v += self.cd[d,iq] * Qs[iq] + 0.5 * self.omegad[d,iq] * Qs[iq]**2
+            v += self.cd[d,iq] * Qs[iq] + 0.5 * self.kd[d,iq] * Qs[iq]**2
 
         return v
 
     
+    def Ed(self, d, ns):
+        '''
+        Energy of vibrational states of discrete potential w.r.t. to V0
+        '''
+    
+        if isinstance(ns, float) or isinstance(ns, int):
+            ns = np.array([ns])
+        
+        e = self.Vd_min_pos(d)
+        for iq in range(self.NQ):
+            # energy level distance for Vd, see docs
+            omega_d = np.sqrt(self.kd[d,iq] * self.omega0[iq])
+            e += omega_d * (ns[iq] + 0.5)
+
+        return e
+
+
     def gamma(self, d, e):
         '''
-        Gamma_d(e) = ad * e^(ld+0.5) exp(-bd*e), d = 1,..., Nd, e = energy
+        Gamma_d(e) = ad * (bd*e)^(ld+0.5) exp(-bd*e), d = 1,..., Nd, e = energy
         '''
 
         if e < 0.0:
             return 0.0
         else:
             alpha = self.gam_l[d] + 0.5
-            return self.gam_a[d] * e**alpha * np.exp(-self.gam_b[d] * e)
+            be = self.gam_b[d] * e
+            return self.gam_a[d] * be**alpha * np.exp(-be)
 
 
     def delta(self, d, e):
@@ -164,14 +195,14 @@ class ModelFns:
 
         alpha = self.gam_l[d] + 0.5
         a = self.gam_a[d]
-        b = self.gam_b[d]
+        be = self.gam_b[d] * e
     
-        return a * 0.5 / np.pi * self.delta_int(e, alpha, b)
+        return a * 0.5 / np.pi * self.delta_int(be, alpha, 1.0)
 
 
     def gamma_vect(self, d, energies):
         '''
-        Vectorized version of Gamma_d(e) = ad * e^(ld+0.5) exp(-bd*e), d = 1,..., Nd,
+        Vectorized version of Gamma_d(e) = ad * (bd*e)^(ld+0.5) exp(-bd*e), d = 1,..., Nd,
         e = energy from vector energies
         '''
 
@@ -180,9 +211,9 @@ class ModelFns:
         
         a = self.gam_a[d]
         alpha = self.gam_l[d] + 0.5
-        b = self.gam_b[d]
+        be = self.gam_b[d] * energies
         
-        gammas[mask] = a * energies[mask]**alpha * np.exp(-b * energies[mask])
+        gammas[mask] = a * be[mask]**alpha * np.exp(-be[mask])
 
         return gammas
 
@@ -194,9 +225,9 @@ class ModelFns:
 
         alpha = self.gam_l[d] + 0.5
         a = self.gam_a[d]
-        b = self.gam_b[d]
+        be = self.gam_b[d] * energies
     
-        return a * 0.5 / np.pi * self.delta_int_vect(energies, alpha, b)
+        return a * 0.5 / np.pi * self.delta_int_vect(be, alpha, 1.0)
 
 
     def F(self, d, e):
@@ -237,6 +268,43 @@ class ModelFns:
         '''
 
         return gen_all_vib_states(self.Nfi)
+
+
+    def Vloc1d1D(self, Q, emin=-10.0, emax=12.0):
+
+        eps = 1.0e-10
+        v0 = self.V0(Q)
+        vd = self.Vd(0, Q)
+        vv = vd - v0
+        
+        f1 = vv - emin + self.delta(0, emin)
+        f2 = vv - emax + self.delta(0, emax)
+        if f1 * f2 > 0.0:
+            print('ModelFns.Vloc1d1D: Error in bisection for Q = ', Q)
+
+        while emax - emin > eps:
+            e = 0.5 * (emin + emax)
+            f = vv - e + self.delta(0, e)
+            if f1 * f < 0.0:
+                f2 = f
+                emax = e
+            else:
+                f1 = f
+                emin = e
+
+        e_res = e
+        gm = -0.5 * self.gamma(0, e_res)
+
+        return v0 + e_res + 1j * gm
+
+
+    def Vd_min_pos(self, d):
+        '''
+        Return Qs that correspond to the minimum of Vd.
+        '''
+
+        # position of minimum of parabola
+        return -self.cd[d,:] / self.kd[d,:]
 # *****************************************************************************
 
 # =============================================================================

@@ -89,8 +89,9 @@ class App:
         Ni = len(in_states)
         nin_i = 1
         for nin in in_states:
-            
+            print('-' * 80)
             print('Calculating VE ' + vib_state_str(nin) + '-> all final states...')
+            print('-' * 80)
             fi_states = mECD.modelfns.fi_states()
             
             # create files for cross sections
@@ -99,6 +100,7 @@ class App:
             f = open(filename, 'wb')
 
             header = 'cross section of vibrational excitation in ECD model\n'
+            header += 'name of the model = ' + mECD.modelfns.modelname + '\n'
             header += 'initial vibrational state of molecule in = ' + vib_state_str(nin)
             header += ' (excitations in Q vib modes)\n'
             header += 'columns:\n'
@@ -106,7 +108,7 @@ class App:
             i = 1
             for nfi in fi_states:
                 i += 1
-                header += '\ncol' + str(i) + ' = VEcs in -> fi ' + vib_state_str(nfi) + ' (ang^2)'
+                header += '\ncol' + str(i) + ' = VEcs in -> fi ' + vib_state_str(nfi) + ' (dimensionless)'
             np.savetxt(f, [], header=header)
             
             # format for printing
@@ -120,7 +122,7 @@ class App:
                 fis, cs = mECD.VEcs(ele, nin)
                 cs *= self.parameters.phys_a0**2
                 data = np.column_stack([ele*self.parameters.phys_h0, *cs])
-                print('[I{0:}/{1:} E{2:}/{3:}] e, cs =  {4:.4f} eV {5:.6f} ang^2'.format(nin_i, Ni, en, Ne,
+                print('[I{0:}/{1:} E{2:}/{3:}] e, cs =  {4:.4f} eV {5:.6f}'.format(nin_i, Ni, en, Ne,
                     ele * self.parameters.phys_h0, cs[0]))
                 np.savetxt(f, data, fmt=fmt)
 

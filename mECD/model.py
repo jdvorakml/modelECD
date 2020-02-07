@@ -19,9 +19,18 @@ class Model():
         
         self.ham = hamiltonian.Hamiltonian(self.modelfns, parameters)
         print(self.ham)
+        
+        m = self.ham.H.toarray().real
 
-        #self.ham.plot_matrix(self.ham.H.real)
-        #self.ham.plot_matrix(self.ham.get_A(1.1).imag)
+        #np.savetxt('diag.dt', m.diagonal(), fmt='%.5f')
+        #np.savetxt('diag1.dt', m.diagonal(1), fmt='%.5f')
+        #np.savetxt('diag2.dt', m.diagonal(2), fmt='%.5f')
+        #np.savetxt('ham.dt', self.ham.H.toarray().real, fmt='%.5f')
+
+        if parameters.plot_H:
+            E = 0.1
+            self.ham.plot_matrix(self.ham.get_A(E).real, 'Real part of E - Heff, E = 0.1')
+            self.ham.plot_matrix(self.ham.get_A(E).imag, 'Imag part of E - Heff, E = 0.1')
 
         # choose solve method
         self._init_solve(parameters.method)
@@ -42,7 +51,7 @@ class Model():
         b = self._gen_bs(Nin)
         Xsol = self.solve(A, b)
 
-        X = np.zeros_like(b)
+        X = np.zeros(b.shape, dtype=complex)
         if self.Nd == 1:
             X[:,0] = Xsol
         else:
