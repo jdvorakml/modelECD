@@ -78,7 +78,7 @@ class Model():
 
         return fi_states, cs
 
-
+    
     def _basis_index(self, ns):
 
         ind = 0
@@ -90,6 +90,17 @@ class Model():
             ind += ns[i] * size
 
         return ind
+
+
+    def _psi0(self, q, n):
+
+        pass
+
+
+    def _psid(self, q, n, a):
+
+        pass
+
 
 
     def _gen_bs(self, ns):

@@ -211,9 +211,28 @@ The potentials of the discrete states parametrized by Eq.~\eqref{Vd}
 in the dimensional units have the distance between energy levels given by
 \begin{equation}
     \omega_{\mathrm{d}ij} = \sqrt{k_{\mathrm{d}ij}\omega_{0j}},
-    ~~\mathrm{for}~i=1,\ldots,N_{\mathrm{d}}~~\mathrm{and}~~j=1,\ldots,N_{\mathrm{Q}}
+    ~~\mathrm{for}~i=1,\ldots,N_{\mathrm{d}}~~\mathrm{and}~~j=1,\ldots,N_{\mathrm{Q}}.
 \end{equation}
 
+Vibrational wave functions of $V_0$ are in dimensionless distance $q$ (defined by 
+$q =r/r_0$ with $r_0 = 1/\sqrt{\mu \omega_0}$)
+\begin{equation}
+    \psi_n(q) = \frac{1}{\sqrt{2^n n!\sqrt{\pi}}} H_n(q) \exp\left(-\frac{q^2}{2}\right).
+\end{equation}
+Wave functions of $V_\mathrm{d}$ have the same form as the wave functions above but in the
+dimensionless units natural to $V_\mathrm{d}$, i.e. $q^\mathrm{d}=r/r_0^\mathrm{d}$ with
+$r_0^\mathrm{d} = 1/\sqrt{\mu\omega_\mathrm{d}}$. Our oscillator basis is defined using $V_0$, therefore
+we want to express the vibrational states of $V_\mathrm{d}$ in $q$
+\begin{equation}
+    q^\mathrm{d} = \frac{r}{r_0^\mathrm{d}} = \frac{r_0^0}{r^\mathrm{d}}q
+    = \sqrt{\frac{\omega_\mathrm{d}}{\omega_0}}q.
+\end{equation}
+So, wave functions of $V_\mathrm{d}$, which is generally horizontally shifted by $a$ with respect to $V_0$, 
+are given by
+\begin{equation}
+    \psi_n(q) = \frac{1}{\sqrt{2^n n!\sqrt{\pi}}} H_n(\sqrt{\frac{\omega_\mathrm{d}}{\omega_0}}q-a)
+    \exp\left(-\frac{1}{2}\left(\sqrt{\frac{\omega_\mathrm{d}}{\omega_0}}q - a\right)^2\right).
+\end{equation}
 
 
 

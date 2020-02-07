@@ -120,7 +120,6 @@ class App:
             for ele in el_energies:
            
                 fis, cs = mECD.VEcs(ele, nin)
-                cs *= self.parameters.phys_a0**2
                 data = np.column_stack([ele*self.parameters.phys_h0, *cs])
                 print('[I{0:}/{1:} E{2:}/{3:}] e, cs =  {4:.4f} eV {5:.6f}'.format(nin_i, Ni, en, Ne,
                     ele * self.parameters.phys_h0, cs[0]))

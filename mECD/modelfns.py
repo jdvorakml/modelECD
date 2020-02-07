@@ -166,7 +166,7 @@ class ModelFns:
         if isinstance(ns, float) or isinstance(ns, int):
             ns = np.array([ns])
         
-        e = self.Vd_min_pos(d)
+        e = self.Vd(d, self.Vd_min_pos(d))
         for iq in range(self.NQ):
             # energy level distance for Vd, see docs
             omega_d = np.sqrt(self.kd[d,iq] * self.omega0[iq])
