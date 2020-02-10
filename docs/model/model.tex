@@ -56,14 +56,14 @@ Matrix $F$ is diagonal (in this version we assume the discrete states have diffe
 \end{equation}
 where $E$ is total energy conserved in scattering processes and
 \begin{equation}
-    \Gamma_i(E) = a_i E^{l_i + \frac{1}{2}}\exp(-b_iE),~~
-    \Delta_i(E) = \frac{\mathrm{p.v.}}{2\pi}\int_0^{\infty}\frac{\Gamma_i(e)}{E-e}\mathrm{d}e,
+    \Gamma_i(\epsilon) = a_i \left(b_i\epsilon\right)^{l_i + \frac{1}{2}}\exp(-b_i\epsilon),~~
+    \Delta_i(\epsilon) = \frac{\mathrm{p.v.}}{2\pi}\int_0^{\infty}\frac{\Gamma_i(e)}{\epsilon-e}\mathrm{d}e,
     ~~\mathrm{for}~i=1,\ldots,N_{\mathrm{d}}.
 \end{equation}
 
 \subsection*{Model parameters}
-Here, we sum up all model parameters and their formats in the configuration file (config) of the programm, 
-see Table~\ref{tab:parameters}.
+All model parameters and their formats in the configuration file (config) of the program are summarized 
+in Table~\ref{tab:parameters}.
 
 \begin{table}[h]
 \begin{center}
@@ -108,9 +108,9 @@ see Table~\ref{tab:parameters}.
 \end{table}
 
 \subsection*{VE cross sections}
-Cross section of vibrational excitation for electron energy $\epsilon$
+Cross section of vibrational excitation for incident electron energy $\epsilon$ are given by
 \begin{equation}
-    \sigma_{\mathrm{in}\rightarrow\mathrm{fi}}(\epsilon) = \sum_{p,q=1}^{N_{\mathrm{d}}}
+    \sigma_{\mathrm{fi}\leftarrow\mathrm{in}}(\epsilon) = \sum_{p,q=1}^{N_{\mathrm{d}}}
     \sigma_{pq}(\epsilon),
 \end{equation}
 where
@@ -120,8 +120,16 @@ where
     \vert \langle \mathrm{fi} \vert R_{pq} \vert \mathrm{in}\rangle \vert^2,
 \end{equation}
 \begin{equation}
-    R_{pq} = \left( E - H_{\mathrm{eff}} \right)_{pq}^{-1}.
+    R_{pq} = \left( E - H_{\mathrm{eff}} \right)_{pq}^{-1},
 \end{equation}
+\begin{equation}
+    \epsilon_\mathrm{in} = E -E_0(n_\mathrm{in}),
+\end{equation}
+\begin{equation}
+    \epsilon_\mathrm{fi} = E -E_0(n_\mathrm{fi}).
+\end{equation}
+$E_0(n)$ is defined below.
+
 
 \subsection*{Hamiltonian in oscillator basis}
 The Hamiltonian can be expressed in the basis of multidimensional harmonic oscillator
@@ -178,12 +186,12 @@ with frequencies $\omega_0$ and $\omega_\mathrm{d}$ (all in physical units), i.e
 \begin{equation}
     V_\mathrm{d}(r) = \frac{1}{2}\mu \omega_\mathrm{d}^2 r^2.
 \end{equation}
-Schrodinger equation for $V_0$
+Schr\"odinger equation for $V_0$
 \begin{equation}
     \left(-\frac{\hbar^2}{2\mu}\frac{\mathrm{d}^2}{\mathrm{d}r^2} +
     \frac{1}{2}\mu\omega_0^2r^2 - E\right) \psi(r) = 0.
 \end{equation}
-We substitute $r = Q r_0$, where $Q$ is dimensionless distance, $\psi(r) =\psi(r_0Q) =
+We substitute $r = Q r_0$, where $Q$ is dimensionless distance and denote $\psi(r) =\psi(r_0Q) =
 \psi(f(Q)) \equiv \phi(Q)$
 \begin{equation}
     \left(-\frac{\hbar^2}{2\mu r_0^2}\frac{\mathrm{d}^2}{\mathrm{d}Q^2} +
@@ -207,32 +215,52 @@ $V_\mathrm{d}$ have the following forms
     V_\mathrm{d}(r) = \frac{1}{2}\mu \omega_\mathrm{d}^2 r^2 \implies V_\mathrm{d}(Q) = 
     \frac{1}{2}\frac{\omega_\mathrm{d}^2}{\omega_0} Q^2 \equiv \frac{1}{2} k_\mathrm{d}Q^2
 \end{equation}
+This means that if $V_\mathrm{d}$ has the following form in the dimensionless units $Q$
+\begin{equation}
+    V_\mathrm{d}(Q) = \frac{1}{2} k_\mathrm{d} Q^2,
+\end{equation}
+the parameter $k_\mathrm{d}$ does not describe distances of energy levels. The vibrational 
+levels are separated by
+\begin{equation}
+    \omega_{\mathrm{d}} = \sqrt{k_{\mathrm{d}}\omega_{0}}.
+\end{equation}
+
 The potentials of the discrete states parametrized by Eq.~\eqref{Vd}
-in the dimensional units have the distance between energy levels given by
+in the dimensional units have the energy level separations given by
 \begin{equation}
     \omega_{\mathrm{d}ij} = \sqrt{k_{\mathrm{d}ij}\omega_{0j}},
     ~~\mathrm{for}~i=1,\ldots,N_{\mathrm{d}}~~\mathrm{and}~~j=1,\ldots,N_{\mathrm{Q}}.
 \end{equation}
 
-Vibrational wave functions of $V_0$ are in dimensionless distance $q$ (defined by 
-$q =r/r_0$ with $r_0 = 1/\sqrt{\mu \omega_0}$)
+Vibrational wave functions of $V_0$ are in dimensionless distance $Q$ (defined by 
+$Q =r/r_0$ with $r_0 = 1/\sqrt{\mu \omega_0}$)
 \begin{equation}
-    \psi_n(q) = \frac{1}{\sqrt{2^n n!\sqrt{\pi}}} H_n(q) \exp\left(-\frac{q^2}{2}\right).
+    \psi_n(Q) = \frac{1}{\sqrt{2^n n!\sqrt{\pi}}} H_n(Q) \exp\left(-\frac{Q^2}{2}\right).
 \end{equation}
 Wave functions of $V_\mathrm{d}$ have the same form as the wave functions above but in the
-dimensionless units natural to $V_\mathrm{d}$, i.e. $q^\mathrm{d}=r/r_0^\mathrm{d}$ with
+dimensionless units natural to $V_\mathrm{d}$, i.e. $Q^\mathrm{d}=r/r_0^\mathrm{d}$ with
 $r_0^\mathrm{d} = 1/\sqrt{\mu\omega_\mathrm{d}}$. Our oscillator basis is defined using $V_0$, therefore
-we want to express the vibrational states of $V_\mathrm{d}$ in $q$
+we want to express the vibrational states of $V_\mathrm{d}$ in $Q$
 \begin{equation}
-    q^\mathrm{d} = \frac{r}{r_0^\mathrm{d}} = \frac{r_0^0}{r^\mathrm{d}}q
-    = \sqrt{\frac{\omega_\mathrm{d}}{\omega_0}}q.
+    Q^\mathrm{d} = \frac{r}{r_0^\mathrm{d}} = \frac{r_0^0}{r^\mathrm{d}}Q
+    = \sqrt{\frac{\omega_\mathrm{d}}{\omega_0}}Q.
 \end{equation}
 So, wave functions of $V_\mathrm{d}$, which is generally horizontally shifted by $a$ with respect to $V_0$, 
 are given by
 \begin{equation}
-    \psi_n(q) = \frac{1}{\sqrt{2^n n!\sqrt{\pi}}} H_n(\sqrt{\frac{\omega_\mathrm{d}}{\omega_0}}q-a)
-    \exp\left(-\frac{1}{2}\left(\sqrt{\frac{\omega_\mathrm{d}}{\omega_0}}q - a\right)^2\right).
+    \psi_n(Q) = \frac{1}{\sqrt{2^n n!\sqrt{\pi}}} H_n(\sqrt{\frac{\omega_\mathrm{d}}{\omega_0}}Q-a)
+    \exp\left(-\frac{1}{2}\left(\sqrt{\frac{\omega_\mathrm{d}}{\omega_0}}Q - a\right)^2\right).
 \end{equation}
+The shift $a$ is for
+\begin{equation}
+    f(Q) = \frac{1}{2}AQ^2 + BQ + C = \frac{1}{2}A\left(Q+\frac{B}{A}\right)^2 + C -\frac{B^2}{2A}
+\end{equation}
+given by
+\begin{equation}
+    a = -\frac{B}{A}.
+\end{equation}
+
+\subsection*{Approximations}
 
 
 
@@ -269,7 +297,7 @@ or
 \end{verbatim}
 
 The program by default creates (if it does not exist) an output directory called \verb|output| (name specified 
-in configuration file) in the runtime directory. In \verb|output| directory a directory 
+in configuration file) in the runtime directory. In \verb|output| directory, a directory 
 \verb|dirname| is created (name specified in configuration file). The configuration file
 is copied to \verb|dirname| and cross sections are saved to \verb|dirname/cross_sections|.
 If \verb|override = False| and \verb|output/dirname| already exists, a directory \verb|output/dirname_1| will be
@@ -296,7 +324,7 @@ by
 \begin{verbatim}
     python -m cProfile -o prof mECD/app.py
 \end{verbatim}
-A graph can be generated from the file prof by
+A graph can be generated from the file \verb|prof| by
 \begin{verbatim}
     gprof2dot -f pstats prof | dot -Tpng -o graph.png
 \end{verbatim}

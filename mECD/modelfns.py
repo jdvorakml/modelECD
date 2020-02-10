@@ -157,10 +157,18 @@ class ModelFns:
 
         return v
 
+
+    def omegad(self, d, iQ):
+        '''
+        Return frequency (energy level separation) of Vd in vibrational mode iQ, see docs.
+        '''
+
+        return np.sqrt(self.kd[d,iQ] * self.omega0[iQ])
+
     
     def Ed(self, d, ns):
         '''
-        Energy of vibrational states of discrete potential w.r.t. to V0
+        Return energy of vibrational states of discrete potential w.r.t. to V0
         '''
     
         if isinstance(ns, float) or isinstance(ns, int):
@@ -168,9 +176,7 @@ class ModelFns:
         
         e = self.Vd(d, self.Vd_min_pos(d))
         for iq in range(self.NQ):
-            # energy level distance for Vd, see docs
-            omega_d = np.sqrt(self.kd[d,iq] * self.omega0[iq])
-            e += omega_d * (ns[iq] + 0.5)
+            e += self.omegad(d,iq) * (ns[iq] + 0.5)
 
         return e
 
@@ -305,6 +311,47 @@ class ModelFns:
 
         # position of minimum of parabola
         return -self.cd[d,:] / self.kd[d,:]
+
+
+    def psi0(self, ns, Qs):
+        '''
+        Return wave function of vibrational state ns of V0 in
+        natural units defined by V0.
+        '''
+
+        if isinstance(ns, float) or isinstance(ns, int):
+            ns = np.array([ns])
+        
+        if isinstance(Qs, float) or isinstance(Qs, int):
+            Qs = np.array([Qs])
+
+        psi = 1.0
+        for iq in range(self.NQ):
+            psi *= lho_state_1D(ns[iq], Qs[iq])
+
+        return psi
+
+
+    def psid(self, d, ns, Qs):
+        '''
+        Return wave function of vibrational state ns of d-th Vd in oscillator
+        units defined by V0, see docs.
+        '''
+
+        if isinstance(ns, float) or isinstance(ns, int):
+            ns = np.array([ns])
+        
+        if isinstance(Qs, float) or isinstance(Qs, int):
+            Qs = np.array([Qs])
+
+        psi = 1.0
+        shift = self.Vd_min_pos(d)
+        for iq in range(self.NQ):
+            q = np.sqrt(self.omegad(d, iq) / self.omega0[iq]) * Qs[iq]
+            a = shift[iq]
+            psi *= lho_state_1D(ns[iq], q - a)
+
+        return psi
 # *****************************************************************************
 
 # =============================================================================
@@ -375,12 +422,28 @@ def pydelta_int(e, alpha, beta):
 
         return -alpha * gam_alpha / beta**alpha * val
 # *****************************************************************************
-
-
 def gen_all_vib_states(max_ns):
+    '''
+    Return all tuples of size len(max_ns), each element can be from interval 
+    [0,max_ns[i]], i = 1, len(max_ns).
+    Example: max_ns = [1,1], then return [(0,0), (0,1), (1,0), (1,1)]
+    '''
 
     iterables = []
     for ni in range(len(max_ns)):
         iterables.append([i for i in range(max_ns[ni]+1)])
 
     return list(itertools.product(*iterables))
+
+
+def lho_state_1D(n,Q):
+    '''
+    Return wave function of vibrational state n of LHO in its natural units.
+    '''
+
+    norm = 1.0 / np.sqrt(2.0**n * np.math.factorial(n) * np.sqrt(np.pi))
+    Hn = scipy.special.hermite(n)
+
+    return norm * Hn(Q) * np.exp(-0.5 * Q**2)
+
+

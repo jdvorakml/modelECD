@@ -1,5 +1,6 @@
 import numpy as np
 import scipy.sparse.linalg
+import scipy.integrate
 import mECD.modelfns as modelfns
 import mECD.hamiltonian as hamiltonian
 
@@ -13,9 +14,13 @@ class Model():
 
         self.Nd = self.modelfns.Nd
         self.NQ = self.modelfns.NQ
-        self.Nb = np.array(parameters.Nb)
+        self.Nb = parameters.Nb
+        if isinstance(self.Nb, float) or isinstance(self.Nb, int):
+            self.Nb = np.array([self.Nb])
+        else:
+            self.Nb = np.array(self.Nb)
+
         self.N = np.prod(self.Nb)
-        
         
         self.ham = hamiltonian.Hamiltonian(self.modelfns, parameters)
         print(self.ham)
@@ -35,8 +40,14 @@ class Model():
         # choose solve method
         self._init_solve(parameters.method)
 
+        self._are_overlaps_calc = False
+
 
     def VEcs(self, el_energy, Nin):
+        '''
+        Return VE cross sections for all final vibrational states and 
+        incident electron energy el_energy and initial vibrational state Nin.
+        '''
 
         total_energy = el_energy + self.modelfns.E0(Nin)
         e_in = el_energy
@@ -79,6 +90,95 @@ class Model():
         return fi_states, cs
 
     
+    def VEcs_mBorn1(self, el_energy, Nin):
+        '''
+        Return VE cross sections in approximation by Vd states for all final
+        vibrational states and incident electron energy el_energy and initial
+        vibrational state Nin.
+        '''
+
+        if self.NQ > 1 or self.Nd > 1:
+            print('Model.VEcs_d_approx: not implemented for NQ > 1 or Nd > 1')
+            return
+
+        if not self._are_overlaps_calc:
+            self._calc_overlaps()
+
+        fi_overlaps = self.fi_overlaps
+        in_overlaps = self.in_overlaps
+        fi_nmax = self.fi_nmax
+        d_energies = self.d_energies
+        
+        if in_overlaps.shape[0] > 1:
+            print('Model.VEcs_d_approx: not implemented for multiple initial states...')
+
+        total_energy = el_energy + self.modelfns.E0(Nin)
+        e_in = el_energy
+        nmax = np.max(fi_nmax)
+        fi_states = self.modelfns.fi_states()
+        Nf = len(fi_states)
+
+        # Gamma_d(e_in)
+        gam_in = self.modelfns.gamma(0, e_in)
+       
+        # calculate partial cross sections 
+        cs = np.zeros(Nf, dtype=float)
+        for jfi in range(Nf):
+            partial_cs = 0.0
+            for i in range(fi_nmax[jfi]):
+                de = self.modelfns.F(0, e_in)
+                efactor = 1.0 / (total_energy - d_energies[i] - de)
+                partial_cs += efactor * fi_overlaps[jfi,i] * in_overlaps[0,i]
+
+            e_fi = total_energy - self.modelfns.E0(fi_states[jfi])
+            gam_fi = self.modelfns.gamma(0, e_fi)
+            cs[jfi] = 0.5 * np.pi / e_in * gam_fi * gam_in * np.abs(partial_cs)**2
+        
+        return fi_states, cs
+
+
+    def _calc_overlaps(self):
+        '''
+        Calculate overlaps of neutral and discrete-state vibrational states.
+        '''
+
+        eps = 1e-6
+        nb = self.Nb[0]
+        fi_states = self.modelfns.fi_states()
+        Nf = len(fi_states)
+        fi_overlaps = np.zeros((Nf, nb), dtype=float)
+        fi_nmax = np.full(Nf, nb, dtype=int)
+        print('Calculating overlaps fo final states...')
+        for jfi in range(Nf):
+            for i in range(nb):
+                fi_overlaps[jfi,i] = self._psi_overlap_1d1D(fi_states[jfi], i)
+                print('<nf={}|nd={}> = {:10.4e}'.format(jfi, i, fi_overlaps[jfi,i]))
+                if np.abs(fi_overlaps[jfi,i]) < eps:
+                    fi_nmax[jfi] = i
+                    break
+        
+        in_overlaps = np.zeros(nb, dtype=float)
+        in_states = self.modelfns.in_states()
+        Ni = len(in_states)
+        in_overlaps = np.zeros((Ni,nb), dtype=float)
+        nmax = np.max(fi_nmax)
+        print('Calculating overlaps for initial states...')
+        for jin in range(Ni):
+            for i in range(nmax):
+                in_overlaps[jin,i] = self._psi_overlap_1d1D(in_states[jin], i)
+                print('<ni={}|nd={}> = {:10.4e}'.format(jin, i, in_overlaps[jin,i]))
+
+        d_energies = np.zeros(nmax, dtype=float)
+        for i in range(nmax):
+            d_energies[i] = self.modelfns.Ed(0, i)
+
+        self.fi_overlaps = fi_overlaps
+        self.in_overlaps = in_overlaps
+        self.fi_nmax = fi_nmax
+        self.d_energies = d_energies
+        self._are_overlaps_calc = True
+
+
     def _basis_index(self, ns):
 
         ind = 0
@@ -90,17 +190,6 @@ class Model():
             ind += ns[i] * size
 
         return ind
-
-
-    def _psi0(self, q, n):
-
-        pass
-
-
-    def _psid(self, q, n, a):
-
-        pass
-
 
 
     def _gen_bs(self, ns):
@@ -129,6 +218,20 @@ class Model():
             self.solve = solve_scipy_sparse
         else:
             raise ValueError('Model: unknown solve method...')
+
+
+    def _psi_overlap_1d1D(self, n0, nd):
+        '''
+        Return overlap of wave function of V0 and Vd <n0|nd>.
+        '''
+        eps = 1e-7 
+
+        f = lambda x: self.modelfns.psi0(n0, x) * self.modelfns.psid(0, nd, x)
+        integ =  scipy.integrate.quad(f, np.NINF, np.inf)
+        if integ[1] > eps:
+            print('Model._psi_overlap_1d1D: estimate of error of integration is {:10.5e}'.format(integ[1]))
+
+        return integ[0]
 # *****************************************************************************
 
 def solve_scipy_sparse(A, b):

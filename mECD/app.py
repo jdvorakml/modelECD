@@ -70,7 +70,8 @@ class App:
         print('=' * 80)
 
         self._dir_init()
-        self.calc()
+        self.calc('full')
+        self.calc('mBorn1')
         
         time = timeit.default_timer() - start
         print('*' * 80)
@@ -78,7 +79,7 @@ class App:
         print('*' * 80)
 
 
-    def calc(self):
+    def calc(self, method):
 
         mECD = model.Model(self.parameters)
         NQ = mECD.NQ 
@@ -90,16 +91,25 @@ class App:
         nin_i = 1
         for nin in in_states:
             print('-' * 80)
-            print('Calculating VE ' + vib_state_str(nin) + '-> all final states...')
+            if method == 'full':
+                print('Calculating VE ' + vib_state_str(nin) + '-> all final states...')
+            elif method == 'mBorn1':
+                print('Calculating mBorn1 approximation of VE ' + vib_state_str(nin) + '-> all final states...')
+
             print('-' * 80)
             fi_states = mECD.modelfns.fi_states()
             
             # create files for cross sections
-            filename = in_vib_filename(nin)
+            filename = in_vib_filename(nin, method)
             filename = os.path.join(self.cs_dir, filename)
             f = open(filename, 'wb')
 
-            header = 'cross section of vibrational excitation in ECD model\n'
+            header = 'cross section of vibrational excitation in ECD model'
+            if method == 'full':
+                header += ' - nonlocal calculation\n'
+            elif method == 'mBorn1':
+                header += ' - modified Born approximation 1'
+
             header += 'name of the model = ' + mECD.modelfns.modelname + '\n'
             header += 'initial vibrational state of molecule in = ' + vib_state_str(nin)
             header += ' (excitations in Q vib modes)\n'
@@ -118,8 +128,11 @@ class App:
 
             en = 1
             for ele in el_energies:
-           
-                fis, cs = mECD.VEcs(ele, nin)
+                if method == 'full': 
+                    fis, cs = mECD.VEcs(ele, nin)
+                elif method == 'mBorn1':
+                    fis, cs = mECD.VEcs_mBorn1(ele, nin)
+
                 data = np.column_stack([ele*self.parameters.phys_h0, *cs])
                 print('[I{0:}/{1:} E{2:}/{3:}] e, cs =  {4:.4f} eV {5:.6f}'.format(nin_i, Ni, en, Ne,
                     ele * self.parameters.phys_h0, cs[0]))
@@ -162,14 +175,17 @@ def vib_state_str(ns):
     return s[0:-1] + ')'
 
 
-def in_vib_filename(nin):
+def in_vib_filename(nin, method):
     
     filename = 'VEin'
     for ni in nin:
         filename += str(ni) + '_'
         
     filename = filename[0:-1]
-    return filename + '.dt'
+    if method == 'full':
+        return filename + '.dt'
+    elif method == 'mBorn1':
+        return filename + '_mBorn1.dt'
 
     
 

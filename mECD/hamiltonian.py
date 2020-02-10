@@ -263,7 +263,6 @@ class Hamiltonian:
             dstart = 0
             dend = N
             for d in range(Nd):
-                #coef = -0.25 * (self.modelfns.kd[d,ni] - self.modelfns.omega0[ni]) / np.sqrt(2.0)
                 kd = self.modelfns.kd[d,ni]
                 omg0 = self.modelfns.omega0[ni]
                 coef = -0.25 * (kd - omg0)
