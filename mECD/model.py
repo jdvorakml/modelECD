@@ -92,13 +92,60 @@ class Model():
     
     def VEcs_mBorn1(self, el_energy, Nin):
         '''
-        Return VE cross sections in approximation by Vd states for all final
-        vibrational states and incident electron energy el_energy and initial
+        Return VE cross sections in first modified Born approximation for Hd and En -> En + F
+        for all final vibrational states and incident electron energy el_energy and initial
         vibrational state Nin.
         '''
 
         if self.NQ > 1 or self.Nd > 1:
             print('Model.VEcs_d_approx: not implemented for NQ > 1 or Nd > 1')
+            return
+
+        if not self._are_overlaps_calc:
+            self._calc_overlaps()
+
+        fi_overlaps = self.fi_overlaps
+        in_overlaps = self.in_overlaps
+        fi_nmax = self.fi_nmax
+        d_energies = self.d_energies
+        
+        if in_overlaps.shape[0] > 1:
+            print('Model.VEcs_mBorn1: not implemented for multiple initial states...')
+
+        total_energy = el_energy + self.modelfns.E0(Nin)
+        e_in = el_energy
+        nmax = np.max(fi_nmax)
+        fi_states = self.modelfns.fi_states()
+        Nf = len(fi_states)
+
+        # Gamma_d(e_in)
+        gam_in = self.modelfns.gamma(0, e_in)
+       
+        # calculate partial cross sections 
+        cs = np.zeros(Nf, dtype=float)
+        for jfi in range(Nf):
+            partial_cs = 0.0
+            for i in range(fi_nmax[jfi]):
+                de = self.modelfns.F(0, e_in)
+                efactor = 1.0 / (total_energy - d_energies[i] - de)
+                partial_cs += efactor * fi_overlaps[jfi,i] * in_overlaps[0,i]
+
+            e_fi = total_energy - self.modelfns.E0(fi_states[jfi])
+            gam_fi = self.modelfns.gamma(0, e_fi)
+            cs[jfi] = 0.5 * np.pi / e_in * gam_fi * gam_in * np.abs(partial_cs)**2
+        
+        return fi_states, cs
+
+
+    def VEcs_mBorn2(self, el_energy, Nin):
+        '''
+        Return VE cross sections in second modified Born approximation for Hd and En -> En + F
+        for all final vibrational states and incident electron energy el_energy and initial
+        vibrational state Nin.
+        '''
+
+        if self.NQ > 1 or self.Nd > 1:
+            print('Model.VEcs_mBorn2: not implemented for NQ > 1 or Nd > 1')
             return
 
         if not self._are_overlaps_calc:
@@ -126,16 +173,16 @@ class Model():
         for jfi in range(Nf):
             partial_cs = 0.0
             for i in range(fi_nmax[jfi]):
-                de = self.modelfns.F(0, e_in)
+                F = self.modelfns.F(0, e_in)
+                de = 0
                 efactor = 1.0 / (total_energy - d_energies[i] - de)
-                partial_cs += efactor * fi_overlaps[jfi,i] * in_overlaps[0,i]
+                partial_cs += efactor * fi_overlaps[jfi,i] * in_overlaps[0,i] * (1 + efactor * F)
 
             e_fi = total_energy - self.modelfns.E0(fi_states[jfi])
             gam_fi = self.modelfns.gamma(0, e_fi)
             cs[jfi] = 0.5 * np.pi / e_in * gam_fi * gam_in * np.abs(partial_cs)**2
         
         return fi_states, cs
-
 
     def _calc_overlaps(self):
         '''
@@ -229,7 +276,7 @@ class Model():
         f = lambda x: self.modelfns.psi0(n0, x) * self.modelfns.psid(0, nd, x)
         integ =  scipy.integrate.quad(f, np.NINF, np.inf)
         if integ[1] > eps:
-            print('Model._psi_overlap_1d1D: estimate of error of integration is {:10.5e}'.format(integ[1]))
+            print('Model._psi_overlap_1d1D: error estimate of integration is {:10.5e}'.format(integ[1]))
 
         return integ[0]
 # *****************************************************************************

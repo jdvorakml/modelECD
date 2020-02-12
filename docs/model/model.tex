@@ -262,6 +262,23 @@ given by
 
 \subsection*{Approximations}
 
+Modified first Born approximation (mBorn1):
+\begin{equation}
+    \sigma \propto \vert \langle f\vert G(E) \vert i\rangle\vert^2
+\end{equation}
+\begin{equation}
+    \langle f\vert G(E) \vert i\rangle \approx \sum_n \frac{1}{E-\tilde{E}_n}\langle f\vert n\rangle
+    \langle n \vert i \rangle,
+\end{equation}
+where states $\vert n\rangle$ satisfy
+\begin{equation}
+    \left(T_\mathrm{N} + V_\mathrm{d}\right) \vert n\rangle = E_n\vert n \rangle
+\end{equation}
+and
+\begin{equation}
+    \tilde{E}_n = E_n + \langle n \vert F \vert n \rangle
+\end{equation}
+
 
 
 \subsection*{Running the program}

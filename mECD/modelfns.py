@@ -109,6 +109,11 @@ class ModelFns:
         print('gam_l[1:Nd] = ', self.gam_l)
         print('gam_b[1:Nd] = ', self.gam_b)
 
+        print('initial states:')
+        print(self.in_states())
+        print('final states:')
+        print(self.fi_states())
+
         return '*' * 80
 
 
