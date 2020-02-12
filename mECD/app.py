@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
+import sys
+sys.path.append('/home/jdvorak/projects/python_scripts')
 import os
 import argparse
 import shutil
 import timeit
 import numpy as np
-import mECD.gen_config as cf
+import gen_config as cf
+import files_and_dirs as fdtools
+import grids as grids
 import mECD.model as model
-import mECD.files_and_dirs as fdtools
-import mECD.grids as grids
 
 class App:
 
