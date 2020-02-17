@@ -7,7 +7,7 @@ import shutil
 import timeit
 import numpy as np
 import gen_config as cf
-import files_and_dirs as fdtools
+import fdtools
 import grids as grids
 import mECD.model as model
 
@@ -73,7 +73,8 @@ class App:
 
         self._dir_init()
         self.calc('full')
-        self.calc('mBorn1')
+        if self.parameters.calc_mBorn1:
+            self.calc('mBorn1')
         #self.calc('mBorn2')
         
         time = timeit.default_timer() - start
