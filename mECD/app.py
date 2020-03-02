@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 import sys
-sys.path.append('/home/jdvorak/projects/python_scripts')
 import os
+directory = '/home/jdvorak/projects/python_scripts'
+if os.path.exists(directory):
+    sys.path.append(directory)
+
 import argparse
 import shutil
 import timeit
