@@ -4,6 +4,9 @@ import os
 directory = '/home/jdvorak/projects/python_scripts'
 if os.path.exists(directory):
     sys.path.append(directory)
+directory = '/home/jdvor/projects/python_scripts'
+if os.path.exists(directory):
+    sys.path.append(directory)
 
 import argparse
 import shutil
