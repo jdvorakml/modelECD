@@ -73,7 +73,12 @@ class ModelFns:
 
         # use implementation of delta integral in python or C
         if self.use_cdelta:
-            cdelta = CDeltaLib()
+            try:
+                cdelta = CDeltaLib()
+            except OSError:
+                print('libdelta.so not found, using Python implementation of delta integral.')
+                self.use_cdelta = False
+        if self.use_cdelta:
             self.delta_int = cdelta.delta_int
             self.delta_int_vect = cdelta.delta_int_vect
         else:

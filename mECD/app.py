@@ -71,7 +71,7 @@ class App:
 
         self._dir_init()
         self.calc('full')
-        if self.parameters.calc_mBorn1:
+        if getattr(self.parameters, 'calc_mBorn1', False):
             self.calc('mBorn1')
         #self.calc('mBorn2')
         

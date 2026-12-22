@@ -6,3 +6,4 @@ mECD.egg-info/
 libdelta*.so
 *.log
 *.aux
+output/
