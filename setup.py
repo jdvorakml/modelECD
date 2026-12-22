@@ -10,6 +10,6 @@ setup(
         version='0.1.1',
         description='ECD model of VE',
         author='Jan Dvorak',
-        author_email='109869866+jdvorakml@users.noreply.github.com',
-        packages=find_packages()
+        packages=find_packages(),
+        install_requires=['numpy', 'scipy', 'matplotlib'],
         )
